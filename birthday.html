@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruth's birthday space 🎂</title>
+<meta name="description" content="Ruth's birthday space. Pass the quiz to get in.">
+<meta property="og:title" content="Ruth's birthday space 🎂">
+<meta property="og:description" content="How well do you know Ruth? Friend or foe? Pass the quiz to get in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6EBD9}
+a{color:#4A2C1A}a:hover{color:#2B170C}
+.rise{opacity:0;animation:rise .8s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes wig{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes fall{from{transform:translateY(-60px) rotate(0)}to{transform:translateY(820px) rotate(540deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.card{transition:transform .2s}.card:hover{transform:translateY(-6px) rotate(-1deg)}
+.rail{scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#4A2C1A transparent}
+@supports (animation-timeline: view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 80%}}
+@keyframes reveal{from{opacity:.15;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.3)}55%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx) * 1.15),calc(var(--dy) + 260px)) rotate(calc(var(--rot) * 2)) scale(1)}}
+@keyframes marq{to{transform:translateX(-50%)}}
+.track{display:flex;gap:22px;width:max-content;padding:14px 11px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="background: #F6EBD9; color: #4A2C1A; font-family: 'Fredoka', sans-serif; font-size: 18px; line-height: 1.5; overflow-x: hidden; position: relative">
+
+<!-- CURTAINS -->
+<div style="position: fixed; inset: 0; z-index: 50; pointer-events: {{curtainEvents}}">
+<div style="position: absolute; top: 0; bottom: 0; left: 0; width: 51%; background: repeating-linear-gradient(90deg, #4A2C1A 0 34px, #5E381F 34px 52px, #4A2C1A 52px 70px); border-right: 6px solid #D9A62E; transform: {{curtainL}}; transition: transform 1.6s cubic-bezier(.7,0,.2,1)"></div>
+<div style="position: absolute; top: 0; bottom: 0; right: 0; width: 51%; background: repeating-linear-gradient(90deg, #4A2C1A 0 34px, #5E381F 34px 52px, #4A2C1A 52px 70px); border-left: 6px solid #D9A62E; transform: {{curtainR}}; transition: transform 1.6s cubic-bezier(.7,0,.2,1)"></div>
+<sc-if value="{{closed}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; top: 0; left: 0; right: 0; height: 760px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; padding: 20px; box-sizing: border-box">
+<p style="margin: 0; color: #D9A62E; font-family: 'Bagel Fat One', sans-serif; font-size: clamp(30px, 4vw, 44px); line-height: 1.1">Welcome, oh wanderer!</p>
+<p style="margin: -8px 0 0; color: #F6EBD9; font-weight: 600; font-size: 19px; max-width: 460px">You’ve travelled far across the internet to reach this door.</p>
+<button onClick="{{open}}" style="width: 190px; height: 190px; border-radius: 50%; border: 4px solid #2B170C; background: #D9A62E; color: #2B170C; font: 400 27px/1.05 'Bagel Fat One', sans-serif; cursor: pointer; box-shadow: 0 0 0 10px rgba(217,166,46,.35), 8px 8px 0 #2B170C; animation: pulse 1.8s ease-in-out infinite; padding: 0 18px">Pull back the curtains</button>
+<p style="margin: 0; color: #EADBC2; font-size: 17px; max-width: 440px">Beyond these curtains lie good food, questionable dance moves and one very grateful birthday girl.</p>
+</div>
+</sc-if>
+</div>
+
+<!-- HERO -->
+<section id="top" style="position: relative; min-height: 760px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 24px; box-sizing: border-box; overflow: hidden; background: radial-gradient(circle at 50% 40%, #FFFFFF 0, #F6EBD9 60%)">
+<sc-if value="{{opened}}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+<span aria-hidden="true" style="position: absolute; top: -30px; left: {{c.left}}%; width: {{c.w}}px; height: {{c.h}}px; border-radius: {{c.r}}; background: {{c.bg}}; opacity: {{c.op}}; animation: fall {{c.dur}}s linear {{c.delay}}s infinite"></span>
+</sc-for>
+<sc-for list="{{burst}}" as="b" hint-placeholder-count="0">
+<span aria-hidden="true" style="position: absolute; top: 46%; left: 50%; width: {{b.w}}px; height: {{b.h}}px; border-radius: {{b.r}}; background: {{b.bg}}; --dx: {{b.dx}}px; --dy: {{b.dy}}px; --rot: {{b.rot}}deg; animation: burst {{b.dur}}s cubic-bezier(.15,.8,.3,1) {{b.delay}}s both; pointer-events: none; z-index: 2"></span>
+</sc-for>
+<div class="rise" style="animation-delay: .9s; display: inline-block; background: #4A2C1A; color: #F6EBD9; font-weight: 600; padding: 8px 20px; border-radius: 999px">Ruth’s Birthday Space · 2026 edition</div>
+<h1 class="rise" style="animation-delay: 1.2s; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(64px, 11vw, 150px); line-height: .9; margin: 28px 0 8px; color: #4A2C1A">You made it!</h1>
+<div class="rise" style="animation-delay: 1.7s"><span style="display: inline-block; font-family: 'Bagel Fat One', sans-serif; font-size: clamp(40px, 6vw, 72px); color: #D9A62E; -webkit-text-stroke: 2px #4A2C1A; animation: wig 1.2s ease-in-out infinite">Hehehe 😏</span></div>
+<p class="rise" style="animation-delay: 2.2s; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; margin: 24px 0 40px">Welcome to my birthday space.</p>
+<a class="rise" href="#intro" style="animation-delay: 2.7s; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; font-weight: 600">Scroll — the journey starts here
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A2C1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+</sc-if>
+</section>
+
+<!-- INTRO -->
+<section id="intro" style="background: #4A2C1A; color: #F6EBD9; padding: 120px 32px 130px; overflow: hidden">
+<div style="max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 130px">
+
+<div class="reveal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: space-between">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); color: #D9A62E">First of all…</p>
+<h2 style="margin: 10px 0 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(52px, 7.4vw, 100px); line-height: .95">I’m so glad<br>you made it.</h2>
+</div>
+<div style="position: relative">
+<img src="media/b6264c1285f369d9ae6015c66b6cf4a9.jpg" alt="Ruth smiling in the car, eyes closed, sunshine on her face" loading="lazy" style="flex: none; width: 270px; height: 360px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 20px; transform: rotate(4deg); box-shadow: 8px 8px 0 #2B170C;">
+<span style="position: absolute; bottom: -16px; left: -18px; background: #D9A62E; color: #2B170C; font-weight: 700; padding: 6px 14px; border-radius: 10px; border: 2px solid #2B170C; transform: rotate(-6deg)">the birthday girl, hi!</span>
+</div>
+</div>
+
+<div class="reveal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: flex-end; flex-wrap: wrap-reverse">
+<p style="flex: 1 1 300px; max-width: 440px; margin: 0; font-size: 24px; text-align: right">Truly. Even if you scraped through that quiz by the skin of your teeth. <span style="display: block; margin-top: 10px; color: #D9A62E; font-weight: 600">The chicken and I saw everything.</span></p>
+<img src="media/df9e3b3a343866af8a65ee800aa00fb3.jpg" alt="Caricature of Ruth and her chicken, both giving you a knowing look" style="flex: none; width: 260px; height: 346px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 22px; transform: rotate(4deg); box-shadow: 10px 10px 0 #2B170C">
+</div>
+
+<div class="reveal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: center">
+<div style="flex: none; display: flex; flex-direction: column; gap: 30px; align-items: center">
+<img src="media/a9d7e7cf121324061bb31b6cb471ab66.jpg" alt="Ruth smiling with her eyes closed" loading="lazy" style="width: 168px; height: 168px; object-fit: cover; border: 5px solid #D9A62E; border-radius: 26px; transform: rotate(-5deg); box-shadow: 7px 7px 0 #2B170C">
+<img src="media/1dd1be48c168684039ec19e58e4e0ad6.jpg" alt="Ruth grinning at the camera in a black headwrap" loading="lazy" style="width: 168px; height: 168px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 26px; transform: rotate(4deg); box-shadow: 7px 7px 0 #2B170C">
+</div>
+<div style="text-align: center; flex: 0 1 420px">
+<p style="margin: 0; font-size: 22px; color: #EADBC2">So…</p>
+<h2 style="margin: 6px 0 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(44px, 5.6vw, 76px); line-height: 1">this is my birthday space.</h2>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 30px; align-items: center">
+<img src="media/28e6bfd48b4589a272430463650fd4bb.jpg" alt="Ruth laughing shyly in a black headwrap" loading="lazy" style="width: 168px; height: 168px; object-fit: cover; border: 5px solid #D9A62E; border-radius: 26px; transform: rotate(5deg); box-shadow: 7px 7px 0 #2B170C">
+<img src="media/eb44e1b8280b5be8c401ee81b62322f7.jpg" alt="Ruth beaming in glasses" loading="lazy" style="width: 168px; height: 168px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 26px; transform: rotate(-4deg); box-shadow: 7px 7px 0 #2B170C">
+</div>
+</div>
+
+<div class="reveal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: space-between">
+<p style="flex: 1 1 340px; max-width: 520px; margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 600; line-height: 1.3">2026 has been a whole movie, and I wanna show you <span style="color: #D9A62E">every scene.</span><span style="display: block; margin-top: 12px; font-size: 0.7em; font-weight: 500; color: #EADBC2">Okay, maybe not <em>every</em> scene… but the ones dear to my heart.</span></p>
+<div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 22px">
+<img src="media/c5fb17b37b781c629992f08aeca5bcf2.jpg" alt="Ruth and a friend taking a selfie outside LUTH" loading="lazy" style="flex: none; width: 220px; height: 172px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 20px; transform: rotate(-4deg); box-shadow: 8px 8px 0 #2B170C;">
+<img src="media/c714381715c896b510ac4e087c91ce86.jpg" alt="Ruth’s crew posing on the beach" loading="lazy" style="flex: none; width: 260px; height: 360px; object-fit: cover; border: 5px solid #D9A62E; border-radius: 20px; transform: rotate(4deg); box-shadow: 8px 8px 0 #2B170C;">
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: space-between">
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
+<p class="reveal" style="margin: 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 48px); line-height: 1">The moments that made me scream.</p>
+<p class="reveal" style="margin: 0 0 0 12%; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 48px); line-height: 1; color: #D9A62E">The things I’m grateful for.</p>
+<p class="reveal" style="margin: 0 0 0 5%; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 48px); line-height: 1">My hopes for the year ahead.</p>
+<p class="reveal" style="margin: 0 0 0 18%; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 3.8vw, 48px); line-height: 1; color: #D9A62E">And yes… the gifts I want.</p>
+</div>
+<div class="reveal" style="position: relative; width: 300px; height: 380px; flex: none">
+<div style="position: absolute; top: 0; left: 0"><img src="media/31e3167bc26b95065328be3813800260.jpg" alt="Ruth in a face mask holding up a bottle she compounded" loading="lazy" style="flex: none; width: 190px; height: 250px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 20px; transform: rotate(-7deg); box-shadow: 8px 8px 0 #2B170C;"></div>
+<div style="position: absolute; bottom: 0; right: 0"><img src="media/813cb1a6eab11680fd431e30fbdb1eec.jpg" alt="Ruth laughing at the cinema with a friend" loading="lazy" style="flex: none; width: 210px; height: 210px; object-fit: cover; border: 5px solid #D9A62E; border-radius: 20px; transform: rotate(6deg); box-shadow: 8px 8px 0 #2B170C;"></div>
+</div>
+</div>
+
+<div class="reveal" style="display: flex; flex-wrap: wrap; align-items: center; gap: 36px; justify-content: center">
+<img src="media/62a573811a89b7f49c0e476c3558f11f.jpg" alt="Ruth and a friend taking a sunny selfie" loading="lazy" style="flex: none; width: 300px; height: 234px; object-fit: cover; border: 5px solid #F6EBD9; border-radius: 20px; transform: rotate(-4deg); box-shadow: 8px 8px 0 #2B170C;">
+<div style="text-align: center; flex: 0 1 460px">
+<p style="margin: 0; font-size: 24px">Basically, I’m taking you on a journey through my year.</p>
+<p style="margin: 10px 0 24px; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); color: #D9A62E; line-height: 1">Buckle up.</p>
+<a href="#peak" style="display: inline-flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 34px; border-radius: 999px; background: #D9A62E; color: #2B170C; font: 400 24px 'Bagel Fat One', sans-serif; text-decoration: none; border: 3px solid #2B170C; box-shadow: 6px 6px 0 #2B170C">Okay, let’s go
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+</div>
+<img src="media/7443c29ab7926c900b64e92c612fc926.jpg" alt="Ruth writing in the sand at the beach" loading="lazy" style="flex: none; width: 220px; height: 300px; object-fit: cover; border: 5px solid #D9A62E; border-radius: 20px; transform: rotate(5deg); box-shadow: 8px 8px 0 #2B170C;">
+</div>
+
+</div>
+</section>
+
+<!-- PEAK EXPERIENCES -->
+<section id="peak" style="padding: 96px 0 104px">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 32px">
+<div style="display: inline-block; background: #D9A62E; color: #2B170C; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 2px solid #4A2C1A; transform: rotate(-2deg)">Not bragging. Okay, maybe a little.</div>
+<h2 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 80px); line-height: 1; margin: 20px 0 12px">Peak experiences of 2026</h2>
+<p style="margin: 0 0 28px; font-size: 20px; max-width: 640px">{{peakCount}} moments that made my year. Pick a vibe, scroll sideways, and open any card: there are photos, videos and gist hiding inside every one.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px">
+<sc-for list="{{chips}}" as="ch" hint-placeholder-count="6">
+<button onClick="{{ch.pick}}" style="min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid #4A2C1A; background: {{ch.bg}}; color: {{ch.fg}}; font: 600 17px 'Fredoka', sans-serif; cursor: pointer">{{ch.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="max-width: 1200px; margin: -12px auto 6px; padding: 0 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<button onClick="{{toggleAll}}" style="min-height: 48px; padding: 0 20px; border-radius: 999px; border: 2px solid #4A2C1A; background: {{allBg}}; color: {{allFg}}; font: 700 17px 'Fredoka', sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>{{allLabel}}</button>
+<sc-if value="{{railMode}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 12px; align-items: center">
+<span style="font-weight: 600; color: #7A4A2A; font-size: 15px">Scroll</span>
+<button onClick="{{railLeft}}" aria-label="Scroll moments left" style="width: 52px; height: 52px; border-radius: 50%; border: 3px solid #2B170C; background: #D9A62E; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 4px 4px 0 #2B170C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button onClick="{{railRight}}" aria-label="Scroll moments right" style="width: 52px; height: 52px; border-radius: 50%; border: 3px solid #2B170C; background: #D9A62E; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 4px 4px 0 #2B170C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{gridMode}}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 1200px; margin: 10px auto 0; padding: 0 32px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px">
+<sc-for list="{{shown}}" as="g" hint-placeholder-count="0">
+<button onClick="{{g.open}}" style="display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 12px 8px 8px; border: 2px solid #4A2C1A; border-radius: 16px; background: #FFFFFF; color: #4A2C1A; font-family: 'Fredoka', sans-serif; cursor: pointer; box-shadow: 3px 3px 0 #4A2C1A; min-height: 64px">
+<span style="position: relative; flex: none; width: 52px; height: 52px; border-radius: 12px; overflow: hidden; background: {{g.tileBg}}; color: {{g.tileFg}}; display: flex; align-items: center; justify-content: center">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{g.icon}}"/></svg>
+<sc-if value="{{g.hasCover}}" hint-placeholder-val="{{ false }}"><img src="{{g.cover}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
+</span>
+<span style="min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: 700; color: #7A4A2A">{{g.num}} · {{g.catLabel}}</span>
+<span style="display: block; font-weight: 700; font-size: 16px; line-height: 1.2">{{g.title}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{railMode}}" hint-placeholder-val="{{ true }}">
+<div class="rail" ref="{{railRef}}" style="display: flex; gap: 30px; overflow-x: auto; padding: 18px 32px 34px; max-width: 1264px; margin: 0 auto; box-sizing: border-box">
+<sc-for list="{{shown}}" as="it" hint-placeholder-count="4">
+<div style="position: relative; flex: none; width: 290px; scroll-snap-align: start; margin: 6px 4px 0">
+<sc-if value="{{it.isDeck}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; border: 3px solid #4A2C1A; border-radius: 26px; background: #D9A62E; transform: rotate(4deg) translate(8px, 4px)"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0; border: 3px solid #4A2C1A; border-radius: 26px; background: #EADBC2; transform: rotate(-3deg) translate(-6px, 6px)"></div>
+</sc-if>
+<sc-if value="{{it.isFirst}}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; top: -14px; right: -6px; z-index: 3; background: #B23A2A; color: #FFFFFF; font-weight: 700; font-size: 14px; padding: 5px 12px; border-radius: 999px; border: 2px solid #2B170C; transform: rotate(8deg); animation: pulse 1.4s ease-in-out infinite">Tap me!</span>
+</sc-if>
+<button class="card" onClick="{{it.open}}" aria-label="Open {{it.title}}: {{it.countLabel}}" style="position: relative; width: 100%; text-align: left; padding: 0; border: 3px solid #4A2C1A; border-radius: 26px; background: #FFFFFF; color: #4A2C1A; font-family: 'Fredoka', sans-serif; cursor: pointer; box-shadow: 6px 6px 0 #4A2C1A; overflow: hidden">
+<div style="height: 200px; background: {{it.tileBg}}; color: {{it.tileFg}}; position: relative; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #4A2C1A">
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.icon}}"/></svg>
+<sc-if value="{{it.hasCover}}" hint-placeholder-val="{{ false }}">
+<img src="{{it.cover}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<sc-if value="{{it.hasReel}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 52px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; background: rgba(43,23,12,.8); color: #F6EBD9; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F6EBD9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Tap for sound</span></sc-if>
+<sc-if value="{{it.hasReel}}" hint-placeholder-val="{{ false }}"><video src="{{it.reelSrc}}" poster="{{it.cover}}" ref="{{it.vref}}" muted="{{ true }}" preload="none" autoPlay="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></video></sc-if>
+<div style="position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 6px; align-items: center">
+<sc-for list="{{it.thumbs}}" as="t" hint-placeholder-count="0">
+<span style="position: relative; flex: none; width: 40px; height: 40px; border-radius: 10px; border: 2px solid #FFFFFF; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.35); background: #2B170C">
+<img src="{{t.thumb}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<sc-if value="{{t.isVideo}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; left: 13px; top: 13px"><path d="M7 4l13 8-13 8z" fill="#FFFFFF"/></svg></sc-if>
+</span>
+</sc-for>
+<sc-if value="{{it.hasMore}}" hint-placeholder-val="{{ false }}"><span style="flex: none; height: 40px; min-width: 40px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; border: 2px solid #FFFFFF; background: #4A2C1A; color: #F6EBD9; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center">{{it.more}}</span></sc-if>
+</div>
+</sc-if>
+<span style="position: absolute; top: 10px; left: 12px; font-family: 'Bagel Fat One', sans-serif; font-size: 30px; color: {{it.numFg}}; text-shadow: {{it.numShadow}}">{{it.num}}</span>
+<span style="position: absolute; top: 12px; right: 12px; background: #FFFFFF; color: #4A2C1A; border: 2px solid #4A2C1A; border-radius: 999px; padding: 2px 12px; font-size: 14px; font-weight: 600">{{it.catLabel}}</span>
+</div>
+<div style="padding: 16px 18px 18px">
+<div style="font-weight: 700; font-size: 21px; line-height: 1.2; margin-bottom: 6px">{{it.title}}</div>
+<div style="font-size: 16px; color: #6B4A33">{{it.teaser}}</div>
+<div style="margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #7A4A2A">{{it.countLabel}}</span>
+<span style="flex: none; background: #D9A62E; color: #2B170C; border: 2px solid #2B170C; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 15px">{{it.cta}}</span>
+</div>
+</div>
+</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</section>
+
+<!-- DETAIL MODAL -->
+<sc-if value="{{hasOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 40; background: rgba(43,23,12,.72); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-label="{{cur.title}}" style="width: 100%; max-width: 920px; max-height: 92vh; overflow-y: auto; background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 30px; box-shadow: 12px 12px 0 #D9A62E; display: flex; flex-wrap: wrap; animation: rise .4s ease-out forwards">
+<div style="flex: 1 1 340px; min-width: 0; background: {{viewerBg}}; color: {{cur.tileFg}}; display: flex; flex-direction: column; border-radius: 26px 0 0 26px; overflow: hidden">
+<sc-if value="{{noMedia}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
+<svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.icon}}"/></svg>
+<span style="font-weight: 600; font-size: 15px">Pics loading… (Ruth is still finding them)</span>
+</div>
+</sc-if>
+<sc-if value="{{hasMedia}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; height: 440px; display: flex; align-items: center; justify-content: center; background: #2B170C">
+<span style="position: absolute; top: 12px; left: 12px; z-index: 2; background: rgba(43,23,12,.75); color: #F6EBD9; font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px">{{mediaCounter}}</span>
+<sc-if value="{{multiMedia}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{prevMedia}}" aria-label="Previous photo or video" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F6EBD9; background: rgba(43,23,12,.7); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EBD9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button onClick="{{nextMedia}}" aria-label="Next photo or video" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F6EBD9; background: rgba(43,23,12,.7); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EBD9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</sc-if>
+<sc-if value="{{curIsVideo}}" hint-placeholder-val="{{ false }}">
+<video src="{{curMedia.src}}" poster="{{curMedia.poster}}" controls="{{ true }}" playsInline="{{ true }}" autoPlay="{{curAuto}}" preload="metadata" onPlay="{{vidPlay}}" onPause="{{vidStop}}" onEnded="{{vidStop}}" style="max-width: 100%; max-height: 440px; display: block"></video>
+</sc-if>
+<sc-if value="{{curIsImg}}" hint-placeholder-val="{{ false }}">
+<img src="{{curMedia.src}}" alt="{{cur.title}}" style="max-width: 100%; max-height: 440px; object-fit: contain; display: block">
+</sc-if>
+</div>
+<div style="display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #4A2C1A">
+<sc-for list="{{thumbs}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="flex: none; position: relative; width: 56px; height: 56px; padding: 0; border-radius: 10px; border: 3px solid {{t.ring}}; overflow: hidden; cursor: pointer; background: #2B170C">
+<img src="{{t.thumb}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<sc-if value="{{t.isVideo}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(43,23,12,.7)"/><path d="M10 8l6 4-6 4z" fill="#F6EBD9"/></svg></span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="flex: 1 1 380px; min-width: 0; padding: 32px 32px 28px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<span style="font-weight: 700; color: #7A4A2A">{{cur.num}} · {{cur.catLabel}}</span>
+<button onClick="{{close}}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #4A2C1A; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A2C1A" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div>
+<h3 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 36px; line-height: 1.05; margin: 0">{{cur.title}}</h3>
+<p style="margin: 0; font-size: 19px">{{cur.note}}</p>
+<p style="margin: 0; padding: 12px 16px; background: #FFFFFF; border: 2px dashed #D9A62E; border-radius: 14px; font-size: 18px; font-weight: 600; font-style: italic; color: #7A4A2A">{{cur.joke}}</p>
+<sc-if value="{{hasLinks}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; font-weight: 600; color: #7A4A2A">P.S. Come and follow me on both, abeg:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<sc-for list="{{curLinks}}" as="l" hint-placeholder-count="0">
+<a href="{{l.url}}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: #4A2C1A; color: #F6EBD9; font-weight: 700; text-decoration: none; border: 2px solid #2B170C">{{l.label}} ↗</a>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; gap: 10px; margin-top: auto; padding-top: 10px">
+<button onClick="{{prev}}" style="flex: 1; min-height: 48px; border-radius: 999px; border: 2px solid #4A2C1A; background: #FFFFFF; color: #4A2C1A; font: 700 16px 'Fredoka', sans-serif; cursor: pointer">← Previous</button>
+<button onClick="{{next}}" style="flex: 1; min-height: 48px; border-radius: 999px; border: 2px solid #4A2C1A; background: #4A2C1A; color: #F6EBD9; font: 700 16px 'Fredoka', sans-serif; cursor: pointer">Next →</button>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<!-- GIFTS -->
+<section id="gifts" style="background: #F6EBD9; border-top: 3px solid #4A2C1A; padding: 96px 32px 104px; position: relative; overflow: hidden">
+<div style="max-width: 1200px; margin: 0 auto">
+<div class="reveal" style="display: inline-block; background: #4A2C1A; color: #F6EBD9; font-weight: 700; padding: 6px 16px; border-radius: 10px; transform: rotate(-2deg)">I grew a lot this year… so did my wishlist 😏</div>
+<h2 class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 80px); line-height: 1; margin: 20px 0 12px">Gifts I'd love</h2>
+<p class="reveal" style="margin: 0 0 28px; font-size: 20px; max-width: 680px">No pressure at all. But if you were going to get me something anyway… here's some light inspiration. Pick a category and choose with your chest.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px">
+<sc-for list="{{giftChips}}" as="gc" hint-placeholder-count="5">
+<button onClick="{{gc.pick}}" style="min-height: 46px; padding: 0 18px; border-radius: 999px; border: 2px solid #4A2C1A; background: {{gc.bg}}; color: {{gc.fg}}; font: 600 17px 'Fredoka', sans-serif; cursor: pointer">{{gc.label}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px">
+<sc-for list="{{giftShown}}" as="g" hint-placeholder-count="8">
+<div class="card" style="background: #FFFFFF; border: 2px solid #4A2C1A; border-radius: 22px; overflow: hidden; box-shadow: 5px 5px 0 #4A2C1A; display: flex; flex-direction: column">
+<div style="background: {{g.tileBg}}; height: 128px; display: flex; align-items: center; justify-content: center; font-size: 64px; position: relative; border-bottom: 2px solid #4A2C1A">
+<span aria-hidden="true" style="display: inline-block; animation: wig {{g.wig}}s ease-in-out infinite">{{g.emoji}}</span>
+<span style="position: absolute; top: 10px; left: 10px; background: #FFFFFF; border: 2px solid #4A2C1A; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700">{{g.catLabel}}</span>
+</div>
+<div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1">
+<div style="font-weight: 700; font-size: 21px; line-height: 1.2">{{g.title}}</div>
+<div style="font-size: 15px; color: #7A4A2A; font-weight: 600">{{g.sub}}</div>
+<div style="font-size: 16px; flex: 1">{{g.line}}</div>
+<sc-if value="{{g.hasUrl}}" hint-placeholder-val="{{ true }}">
+<a href="{{g.url}}" target="_blank" rel="noopener noreferrer" style="align-self: flex-start; margin-top: 8px; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 2px solid #D9A62E">Look it up ↗</a>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+
+<h3 class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 4vw, 44px); margin: 72px 0 20px">Can't decide? These two always fit</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px">
+<div style="background: #4A2C1A; color: #F6EBD9; border: 3px solid #2B170C; border-radius: 26px; padding: 32px; box-shadow: 8px 8px 0 #D9A62E; transform: rotate(-1deg)">
+<div style="font-size: 44px" aria-hidden="true">💸</div>
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: 34px; line-height: 1.1; margin: 8px 0 6px; color: #D9A62E">Send a cash gift</div>
+<p style="margin: 0 0 18px">For anyone who hates shopping. Money is never the wrong size or colour.</p>
+<div style="background: #F6EBD9; color: #2B170C; border-radius: 16px; padding: 16px 20px; border: 2px dashed #D9A62E">
+<div style="font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #7A4A2A">OPay</div>
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: clamp(30px, 4vw, 40px); letter-spacing: .04em">8114843246</div>
+</div>
+<button onClick="{{copyAcct}}" style="margin-top: 18px; min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid #2B170C; background: #D9A62E; color: #2B170C; font: 700 17px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #2B170C">{{copyLabel}}</button>
+</div>
+<div style="background: #FFFFFF; border: 3px solid #4A2C1A; border-radius: 26px; padding: 32px; box-shadow: 8px 8px 0 #4A2C1A; transform: rotate(1deg)">
+<div style="font-size: 44px" aria-hidden="true">🙏</div>
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: 34px; line-height: 1.1; margin: 8px 0 6px">Your prayers</div>
+<p style="margin: 0 0 18px">Free, powerful, and always the right size. Pray for wisdom, favour, good health, and a 2027 that's even bigger than this one.</p>
+<button onClick="{{pray}}" style="min-height: 52px; padding: 0 24px; border-radius: 999px; border: 2px solid #4A2C1A; background: {{prayBg}}; color: {{prayFg}}; font: 700 17px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #4A2C1A">{{prayLabel}}</button>
+<sc-if value="{{prayedSome}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 14px 0 0; font-weight: 600; color: #7A4A2A">{{prayNote}}</p>
+</sc-if>
+</div>
+</div>
+<p style="margin: 48px 0 0; text-align: center; font-size: 20px; font-weight: 600">No gift? Your presence is the present… but the gift is also the gift 😏</p>
+</div>
+</section>
+
+<!-- WISHES -->
+<section id="wishes" style="background: #FFFFFF; border-top: 3px solid #4A2C1A; padding: 96px 32px">
+<div style="max-width: 1200px; margin: 0 auto">
+<div class="reveal" style="display: inline-block; background: #D9A62E; color: #2B170C; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 2px solid #4A2C1A; transform: rotate(-2deg)">The wall of love</div>
+<h2 class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); margin: 20px 0 8px">Your wishes for me</h2>
+<p class="reveal" style="margin: 0 0 32px; font-size: 20px; max-width: 680px">Leave your name and a birthday wish. Got a favourite memory of me? Drop that too. Embarrassing stories strongly encouraged.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: start">
+<div style="background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 26px; padding: 28px; box-shadow: 8px 8px 0 #4A2C1A; display: flex; flex-direction: column; gap: 16px">
+<div><label for="wname" style="display: block; font-weight: 700; margin: 0 0 6px">Your name</label>
+<input id="wname" value="{{wName}}" onChange="{{onName}}" maxLength="40" placeholder="So I know who to thank" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; min-height: 52px"></div>
+<div><label for="wish" style="display: block; font-weight: 700; margin: 0 0 6px">Your birthday wish</label>
+<textarea id="wish" value="{{draft}}" onChange="{{onType}}" maxLength="400" rows="3" placeholder="Write your wish here…" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; resize: vertical"></textarea></div>
+<div><label for="wmem" style="display: block; font-weight: 700; margin: 0 0 6px">Favourite memory of Ruth <span style="font-weight: 500; color: #7A4A2A">(optional)</span></label>
+<textarea id="wmem" value="{{wMem}}" onChange="{{onMem}}" maxLength="400" rows="3" placeholder="That time we…" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; resize: vertical"></textarea></div>
+<sc-if value="{{wErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-weight: 600; color: #8A3B12">{{wErrMsg}}</div></sc-if>
+<button onClick="{{addWish}}" style="min-height: 54px; padding: 0 28px; border-radius: 999px; border: 2px solid #4A2C1A; background: #D9A62E; color: #2B170C; font: 700 18px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #4A2C1A">Pin it to the wall 📌</button>
+</div>
+<div>
+<div style="font-weight: 700; margin-bottom: 16px; font-size: 20px">{{wishCount}}</div>
+<sc-if value="{{noWishes}}" hint-placeholder-val="{{ true }}">
+<div style="border: 3px dashed #C9B497; border-radius: 24px; padding: 40px; text-align: center; color: #7A5A43; font-weight: 600">No wishes yet. Be the first and claim bragging rights.</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px">
+<sc-for list="{{wishes}}" as="w" hint-placeholder-count="0">
+<div style="background: {{w.bg}}; border: 2px solid #4A2C1A; border-radius: 8px; padding: 22px; transform: rotate({{w.rot}}deg); box-shadow: 5px 5px 0 #4A2C1A; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 18px; font-weight: 500; white-space: pre-wrap">{{w.text}}</div>
+<sc-if value="{{w.hasMem}}" hint-placeholder-val="{{ false }}">
+<div style="border-top: 2px dashed #4A2C1A; padding-top: 10px"><div style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase">Favourite memory 💭</div><div style="font-size: 16px; white-space: pre-wrap">{{w.mem}}</div></div>
+</sc-if>
+<div style="font-weight: 700; text-align: right">— {{w.name}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- THANK YOU -->
+<section id="thanks" style="background: #4A2C1A; color: #F6EBD9; padding: 110px 32px 120px; position: relative; overflow: hidden; text-align: center">
+<sc-for list="{{thanksDots}}" as="d" hint-placeholder-count="0">
+<span aria-hidden="true" style="position: absolute; left: {{d.x}}%; top: {{d.y}}%; width: {{d.s}}px; height: {{d.s}}px; border-radius: 50%; background: {{d.c}}; opacity: .55; animation: pulse {{d.t}}s ease-in-out infinite"></span>
+</sc-for>
+<div style="max-width: 820px; margin: 0 auto; position: relative">
+<img src="media/df9e3b3a343866af8a65ee800aa00fb3.jpg" alt="Caricature of Ruth with her chicken, waving goodbye" class="reveal" style="width: 210px; height: 210px; object-fit: cover; border-radius: 50%; border: 5px solid #D9A62E; box-shadow: 0 0 0 8px #2B170C; animation: wig 3s ease-in-out infinite">
+<h2 class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 84px); line-height: 1.05; margin: 32px 0 20px; color: #D9A62E">Thank you for celebrating me 💛</h2>
+<p class="reveal" style="font-size: 21px; margin: 0 0 18px">Thank you for passing the quiz (or sneaking in anyway, I see you 👀), for scrolling through my year, and for every wish, prayer and gift. 2026 was a whole movie, and you were part of the cast.</p>
+<p class="reveal" style="font-size: 21px; margin: 0 0 36px">I'm walking into 2027 grateful, excited and very, very loved.</p>
+<div class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-size: clamp(30px, 4vw, 46px); line-height: 1.1">Till next year… same space, bigger story 🥂</div>
+<div class="reveal" style="margin-top: 18px; font-weight: 600; font-size: 20px">With love, Ruth (and the chicken 🐔)</div>
+<button onClick="{{toTop}}" style="margin-top: 44px; min-height: 54px; padding: 0 28px; border-radius: 999px; border: 2px solid #2B170C; background: #D9A62E; color: #2B170C; font: 700 18px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #2B170C">Take me back to the top ↑</button>
+</div>
+</section>
+
+<footer style="background: #2B170C; color: #F6EBD9; text-align: center; padding: 40px 32px; font-weight: 600">Made with love, good food and a lot of dancing · Ruth, 2026</footer>
+<button onClick="{{toggleSound}}" aria-label="{{soundLabel}}" title="{{soundLabel}}" style="position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #2B170C; background: #D9A62E; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 4px 4px 0 #2B170C">
+<sc-if value="{{soundOn}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></sc-if>
+<sc-if value="{{soundOff}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg></sc-if>
+</button>
+</div>
+</template>
+<script src="js/preact.min.js"></script>
+<script src="config.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/dc-runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  audio() {
+    if (this._ac) return this._ac;
+    try { const AC = window.AudioContext || window.webkitAudioContext; this._ac = AC ? new AC() : null; } catch (e) { this._ac = null; }
+    return this._ac;
+  }
+  isMuted() {
+    if (this.state && typeof this.state.muted === 'boolean') return this.state.muted;
+    try { return window.localStorage.getItem('ruthSound') === 'off'; } catch (e) { return false; }
+  }
+  toggleSound() {
+    const m = !this.isMuted();
+    try { window.localStorage.setItem('ruthSound', m ? 'off' : 'on'); } catch (e) {}
+    this.setState({ muted: m });
+    if (m) this.stopMusic(); else { this.sfx('ding'); if (this._wantMusic) this.startMusic(); }
+  }
+  tone(ac, t, f1, f2, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  noise(ac, t, dur, vol, f1, f2) {
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; flt.type = 'bandpass'; flt.Q.value = 0.8; flt.frequency.setValueAtTime(f1, t); if (f2) flt.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur);
+  }
+  startMusic() {
+    if (this.isMuted() || this._mus) return;
+    const ac = this.audio(); if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    const master = ac.createGain(); master.gain.setValueAtTime(0.6, ac.currentTime); master.gain.linearRampToValueAtTime(1, ac.currentTime + 0.4);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ac.destination);
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const noiseBuf = (() => { const l = Math.floor(ac.sampleRate * 0.3), b = ac.createBuffer(1, l, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const env = (g, t, v, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    const kick = (t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18); env(g, t, 0.55, 0.003, 0.25); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3); };
+    const hit = (t, type, f, v, d) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; env(g, t, v, 0.002, d); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + d + 0.02); };
+    const snare = (t) => { hit(t, 'bandpass', 1900, 0.3, 0.14); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 190; env(g, t, 0.12, 0.002, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1); };
+    const note = (t, m, type, v, d, cut) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m); fl.type = 'lowpass'; fl.frequency.value = cut; env(g, t, v, 0.005, d); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05); };
+    const lead = (t, m, d) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m); l.frequency.value = 6; lg.gain.value = hz(m) * 0.008; l.connect(lg); lg.connect(o.frequency); env(g, t, 0.11, 0.02, d); o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05);
+      const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = hz(m + 12); env(g2, t, 0.025, 0.005, 0.25); o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t + 0.3); };
+    // Original upbeat indie loop in D major: D A Bm G, eighth-note grid.
+    const chords = [[62,66,69],[61,64,69],[59,62,66],[59,62,67],[62,66,69],[61,64,69],[59,62,66],[59,62,67]];
+    const roots = [38,45,47,43,38,45,47,43];
+    const arp = [0,1,2,1,0,2,1,2];
+    const mel = [[78,0,76,78,0,81,78,0],[76,0,73,76,0,0,69,0],[74,0,74,76,78,0,76,74],[71,0,0,74,0,76,0,0],
+                 [78,0,76,78,0,81,83,0],[81,0,78,76,0,73,0,0],[74,76,78,0,81,0,78,0],[79,0,78,0,76,0,74,0]];
+    const step = 60 / 122 / 2;
+    let n = 0, next = ac.currentTime + 0.03;
+    const tick = () => {
+      while (next < ac.currentTime + 0.25) {
+        const i = n % 128, bar = Math.floor(i / 8) % 8, e = i % 8, loop2 = i >= 64;
+        if (e === 0 || e === 4 || e === 7) kick(next);
+        if (e === 2 || e === 6) snare(next);
+        hit(next, 'highpass', 8000, e % 2 ? 0.06 : 0.1, e % 2 ? 0.03 : 0.06);
+        note(next, roots[bar] + (e === 3 || e === 7 ? 12 : 0), 'square', 0.07, step * 0.8, 600);
+        note(next, chords[bar][arp[e]] + (e >= 4 ? 12 : 0), 'triangle', 0.07, 0.18, 3000);
+        if (e === 0) chords[bar].forEach((m) => note(next, m, 'sawtooth', 0.018, step * 7, 1200));
+        const m = mel[bar][e]; if (loop2 || bar < 4 ? m : 0) lead(next, m, step * 1.6);
+        n++; next += step;
+      }
+    };
+    tick();
+    this._mus = { id: setInterval(tick, 50), master: master };
+  }
+  stopMusic() {
+    if (!this._mus) return;
+    clearInterval(this._mus.id);
+    try { const ac = this.audio(); this._mus.master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3); } catch (e) {}
+    this._mus = null;
+  }
+  componentWillUnmount() { this.stopMusic(); }
+  sfx(name) {
+    if (this.isMuted()) return;
+    const ac = this.audio(); if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    const t = ac.currentTime + 0.02;
+    if (name === 'ding') { this.tone(ac, t, 880, 0, 0.18, 'sine', 0.25); this.tone(ac, t + 0.1, 1320, 0, 0.35, 'sine', 0.22); }
+    else if (name === 'buzz') { this.tone(ac, t, 220, 110, 0.35, 'square', 0.08); }
+    else if (name === 'cluck') { [0, 0.14, 0.32].forEach((d, i) => this.tone(ac, t + d, 900 - i * 120, 380, 0.12 + i * 0.06, 'triangle', 0.2)); }
+    else if (name === 'fanfare') { [523, 659, 784, 1046].forEach((f, i) => this.tone(ac, t + i * 0.12, f, 0, i === 3 ? 0.6 : 0.16, 'triangle', 0.2)); }
+    else if (name === 'stamp') { this.tone(ac, t, 120, 50, 0.25, 'sine', 0.5); this.noise(ac, t, 0.12, 0.4, 1800, 400); }
+    else if (name === 'swoosh') { this.noise(ac, t, 1.2, 0.35, 300, 3000); }
+    else if (name === 'pop') { for (let i = 0; i < 14; i++) this.noise(ac, t + Math.random() * 0.6, 0.05, 0.25, 2000 + Math.random() * 3000, 0); this.tone(ac, t, 523, 0, 0.2, 'triangle', 0.12); this.tone(ac, t + 0.1, 784, 0, 0.4, 'triangle', 0.12); }
+  }
+  loadWishes() {
+    try { const v = JSON.parse(localStorage.getItem('ruthWishes') || '[]'); return Array.isArray(v) ? v.filter((w) => w && typeof w.text === 'string').slice(0, 200) : []; } catch (e) { return []; }
+  }
+  saveWishes(list) { try { localStorage.setItem('ruthWishes', JSON.stringify(list)); } catch (e) {} }
+  componentDidMount() {
+    if (!window.Shared.enabled) return;
+    const pull = () => {
+      window.Shared.list('wishes', 'select=name,text,mem,created_at&order=created_at.desc&limit=300').then((rows) => { if (rows) this.setState({ wishes: rows.map((r) => ({ name: r.name, text: r.text, mem: r.mem || '', at: Date.parse(r.created_at) || 0 })) }); });
+      window.Shared.count('prayers').then((n) => { if (n !== null) this.setState({ prayTotal: n }); });
+    };
+    pull();
+    this._poll = setInterval(pull, 45000);
+  }
+  componentWillUnmount() { clearInterval(this._poll); }
+  fallbackCopy(t) {
+    try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+  }
+  constructor(p) {
+    super(p);
+    this.state = { opened: false, cat: 'all', openId: null, mi: 0, showAll: false, draft: '', wName: '', wMem: '', wErr: '', wishes: this.loadWishes(), giftCat: 'all', copied: false, prayed: 0 };
+  }
+  media() {
+    const M = {"p52": "media/dd14581144bc1be817bd1e2628b0ebbf.jpg", "p53": "media/690593c1a7b4b1304391f2c48dd1fd64.jpg", "p54": "media/cd31e62dfbe9b30e6784200d8335fcd9.jpg", "p56": "media/705dacd0a13f0ede2ecd36c9e46f712d.jpg", "p57": "media/2393ccb97c5e23a0062dea67493937fa.jpg", "p58": "media/c520f8807cc3c943c63da3c8daeed235.jpg", "p59": "media/c5fb17b37b781c629992f08aeca5bcf2.jpg", "p60": "media/cfd0a6843777c61967696d9bdd5c2a6d.jpg", "p61": "media/51b5f3bbf8d829cb8f6f7d7d137166ab.jpg", "p62": "media/9c37bee7c09d5ff35d5cd02ac68f34c5.jpg", "p63": "media/7eddae1b3eb47f0b2a4b3d1c53069d94.jpg", "p64": "media/31e3167bc26b95065328be3813800260.jpg", "p65": "media/f17ed9bd3a9da88bd6010c59a4ba3cbd.jpg", "p66": "media/c714381715c896b510ac4e087c91ce86.jpg", "p67": "media/d56e339290385cd32409d7645b1a1647.jpg", "p68": "media/813cb1a6eab11680fd431e30fbdb1eec.jpg", "p69": "media/c95bc728214dc39a59db9ea23cebe789.jpg", "p71": "media/1a133dc43d36f8779df85c883218e88e.jpg", "p72": "media/a3e80709e7147a505c0b309b4304b26a.jpg", "p73": "media/a37d9c78360f3aa51c886c6745d83574.jpg", "p76": "media/0fe7c218bb6b10a2523b0b3ab103a0c3.jpg", "p77": "media/b955ddb70f583f8cd648184fb4f8e07b.jpg", "p78": "media/789f97b49f71dbca106c07346f3a4ff4.jpg", "p79": "media/1ab77a7a1f9051e26069a98bfca1b94c.jpg", "p80": "media/62a573811a89b7f49c0e476c3558f11f.jpg", "v_beach": "media/7443c29ab7926c900b64e92c612fc926.jpg", "v_beach_mp4": "media/7edac4c4ad7976416987ff821fc58712.mp4", "v_cci": "media/82f1ea2d4f6dc4bff6c15d8ef180a187.jpg", "v_cci_mp4": "media/2e0670100020e1cb4f296786cb65b1cc.mp4", "v_compound": "media/fc1cb8495340c8dd4944dbaff89416ff.jpg", "v_compound_mp4": "media/beb1cabf5449c708eb8e3d5c94f036b9.mp4", "v_dance1": "media/7554108b261ca3fc6d66d8f2579e253a.jpg", "v_dance1_mp4": "media/03dfb5105107bb0e691d52c242f36b60.mp4", "v_dance2": "media/3b39648dcfd209204cf79640993d4ca5.jpg", "v_dance2_mp4": "media/7448335a64b55f30e22fa948c64d3948.mp4", "v_dance3": "media/8ee850afa174764835e3aafb599a0416.jpg", "v_dance3_mp4": "media/683b6a197bc638f965bc1741c96b57ea.mp4", "v_dila": "media/3340f948ebe9834665fd15cdd62738dc.jpg", "v_dila_mp4": "media/d7c002845a9d15bef502d2611a928296.mp4", "v_dilaapp": "media/3508a18a051a55e0641f0422b7ef49c2.jpg", "v_dilaapp_mp4": "media/f6d81b12b399a637838dd8b3a341f917.mp4", "v_grandma": "media/fc38dab8dc93c8ee1cb9be2935dd1791.jpg", "v_grandma_mp4": "media/e4935bec117556f59db3517a66bebd31.mp4", "v_group2": "media/ba9f3cf896fa4b01cdb811e2156a9b05.jpg", "v_group2_mp4": "media/2189d38287e4d643e385762023ef0904.mp4", "v_gym": "media/8a44c2c3a2ff78e5c2b4ee072a4c8959.jpg", "v_gym_mp4": "media/6b91d4a6612e37b04fb4ec342e385ae9.mp4", "v_intern": "media/0b8599b812ed5dbea3e72fb6ef3feed4.jpg", "v_intern_mp4": "media/33538b5b1184deab2c0534c4a3cc61b0.mp4", "v_jollof": "media/e3a4eb682a027975462c32c6c6daa814.jpg", "v_jollof_mp4": "media/f8fb0039a86b13467cea3f4a8a61f80e.mp4", "v_labcoat": "media/7d3bbefdec296206e82a1194c1951882.jpg", "v_labcoat_mp4": "media/f9d6ba712ac97f58e5d67251645ef7b3.mp4", "v_match1": "media/d25dc8fb519d5bf75db865680a657b9a.jpg", "v_match1_mp4": "media/fc93d8411334b92fad9c1e6b38f195b3.mp4", "v_match2": "media/7f1763868af6cd63be79108ef913df8e.jpg", "v_match2_mp4": "media/d76a4606737743b9f11dc95a95cf036c.mp4", "v_outreach": "media/8e52a4ccd0d476091791b7f224a943a4.jpg", "v_outreach_mp4": "media/ecacc4fc59e8a222ddf12196ec1ea6aa.mp4", "v_pizza": "media/3a385daeea7128fbf0ec3e8a0a6ea84e.jpg", "v_pizza_mp4": "media/700a6212e4434f05d68997fd45c40a52.mp4", "v_pray": "media/753ec8c79afd90332f1b847c3b85ea3c.jpg", "v_pray_mp4": "media/028ff087bd0f5068b464bd651cfb08d9.mp4", "v_resto": "media/165b3673ae216f4394550762fb07fc96.jpg", "v_resto_mp4": "media/1736d95b409939178d3f1ed89e4c0286.mp4", "v_sickle": "media/191c908e5136555f85a8ae64cc77226d.jpg", "v_sickle_mp4": "media/8a3698176ed2d0f221c542fb00a3d063.mp4", "v_spag": "media/ff47f16d6f809b721d045c27cdbcddf7.jpg", "v_spag_mp4": "media/0bc528c079546dd7d637a21d49fc296e.mp4"};
+    M.v_preel = "media/c2897b5b12eafce590a16cbcae5b984e.jpg"; M.v_preel_mp4 = "media/002936f76c5f4ff337ac77d1d64e5342.mp4";
+    M.v_pharmacy = "media/0e8d6485218c539b843905982d1f7ca1.jpg"; M.v_pharmacy_mp4 = "media/37a5ba805225ebd74bb0f097e725f7b9.mp4";
+    M.p_interview = "media/68af6c7df97bfc2d06e29d8fd0c86feb.jpg"; M.v_interview = "media/f7d3311454b3ebb87f6fa73b2e3796ab.jpg"; M.v_interview_mp4 = "media/c0cd48ded0d965c9c47ff7281fa45a36.mp4";
+    M.v_ireel = "media/24e7e8f6138d29596f9dd5d8fcb82c86.jpg"; M.v_ireel_mp4 = "media/a222a938f694ed457b137d39c7e5838f.mp4"; M.p_offer = "media/690c9ae4b8308796a133e532ce912d0c.jpg";
+    M.p_cert1 = "media/1fa14e9a6a9b150750ba474e3438f6c3.jpg"; M.p_cert2 = "media/42c5b8084ff7663f013ccd01d43fa0cd.jpg";
+    M.v_lreel = "media/a4a386ccda7742bb17ae16d7fa2d267e.jpg"; M.v_lreel_mp4 = "media/80fb2e5138ca3ff79614506c5784e4df.mp4";
+    M.p_linkedin = "media/4b71f1b1a483c22666a944ef5b73676e.jpg"; M.p_tiktok = "media/597a305ec74e58c31057ab855fd01461.jpg";
+    M.v_greel = "media/f77872d13aae3e9adb32374e0653a053.jpg"; M.v_greel_mp4 = "media/2658241e99327f8b076795918b860c7b.mp4";
+    M.v_purple = "media/e0d49a3eacd4504a99239cf66584d5cb.jpg"; M.v_purple_mp4 = "media/b91a2a5b2c47cda4c2d9fbfd9fbd2f39.mp4";
+    M.v_tie = "media/5babfd68ff6c724335ac4112f390db75.jpg"; M.v_tie_mp4 = "media/66b411e9e126652f0b1c930d7e94825e.mp4";
+    M.v_red = "media/c92f28f05eee96fd42624fada14ca9d4.jpg"; M.v_red_mp4 = "media/79fba72998eeb0196c4db64bb3570737.mp4";
+    M.v_green = "media/09aee283847d93f802874fde6b422f96.jpg"; M.v_green_mp4 = "media/fb10fb1e6ed31e6c5b6e50c663d119dc.mp4";
+    M.v_areel = "media/8b725ec5932469e0cd4aa66c8ecac99f.jpg"; M.v_areel_mp4 = "media/09fae079b1f891a5afa6e458f701d8b1.mp4";
+    M.v_al1 = "media/73b1aded90e4793584f918b4409e7c5e.jpg"; M.v_al1_mp4 = "media/023dce2614fd7896af081ac9d61ab708.mp4";
+    M.v_al2 = "media/8c1d0822289b11ff2db8470d77b6b3a9.jpg"; M.v_al2_mp4 = "media/e2f503eeaae6872b0d95f6b0ecb8afe1.mp4";
+    M.v_al3 = "media/609ab51c4ad32c855aa6188f255b3c39.jpg"; M.v_al3_mp4 = "media/0eb1a84e9e3850f569bc6ee86f417056.mp4";
+    M.v_al4 = "media/126540585bf1fea6024a03b7b3afde76.jpg"; M.v_al4_mp4 = "media/f84a3570c43fd95568e1f759ad870062.mp4";
+    M.v_mercy = "media/646778b74eafbb9be9aa14d48bff0d02.jpg"; M.v_mercy_mp4 = "media/20d8dad400a3b511b7c1c21f0d67d9ff.mp4";
+    M.v_oreel = "media/682db0e4abf836abe4d55b44c9545059.jpg"; M.v_oreel_mp4 = "media/724b14c8a93b737aa68036e1d5a09a1c.mp4"; M.p70 = "media/3602383c14e5fca87cd45f977d5123fb.jpg";
+    M.v_dreel = "media/b6070bc4c4946f00810361fdea7d3da4.jpg"; M.v_dreel_mp4 = "media/b2233e295170247b2492ce41ebbaf437.mp4";
+    M.v_creel = "media/8eea184b723e6825a0af66d55b0daecb.jpg"; M.v_creel_mp4 = "media/d4ac53101e90e1f69b8db94fcf90ecf1.mp4";
+    M.v_frice = "media/07d1ff56ff8593f7c29cb828ce9e543b.jpg"; M.v_frice_mp4 = "media/41272ec6c15a4eaf5ba01d9f30ba6a4f.mp4";
+    M.v_noodles = "media/c3c46763048d09076dacc04fb7ed9d83.jpg"; M.v_noodles_mp4 = "media/035a6655251377acdcc17a835968fed7.mp4";
+    M.v_penne = "media/0865910d0811a960fb478485184f9d63.jpg"; M.v_penne_mp4 = "media/e942599b40071babc51131d1fd68d6e6.mp4";
+    M.v_crice = "media/0c4c21ecea84570880a2b426e1d2bfb7.jpg"; M.v_crice_mp4 = "media/e5a24e44733e879484eefaf9aac416ca.mp4";
+    M.v_r_compound = "media/c4d59895ded79c1d785f519c9e127c02.jpg"; M.v_r_compound_mp4 = "media/a57449d217786efe99df17cac641e382.mp4";
+    M.v_r_startup = "media/497e2041804e009ef14aaa0ee780db95.jpg"; M.v_r_startup_mp4 = "media/1f0a2d8f4e2e675b704bf107c4f9ee55.mp4";
+    M.v_r_socials = "media/fb9f78742ef31119ef36989d46c24cde.jpg"; M.v_r_socials_mp4 = "media/0a351a814256e6dce8c5f8dc31526223.mp4";
+    M.v_r_sickle = "media/11ba6c247ffc8404f82d8eeeef759b77.jpg"; M.v_r_sickle_mp4 = "media/314c29124650608d7e4de6f5533dde3a.mp4";
+    M.v_r_books = "media/58b7236e4fd571fb64cea10f70ecb5fb.jpg"; M.v_r_books_mp4 = "media/1f97119a764e6296bdeb377de1fab124.mp4";
+    M.v_r_dhercie = "media/803a0a1bb172ab46eb344ec1d8f73efa.jpg"; M.v_r_dhercie_mp4 = "media/cf9bf66687a4ad7f4e225d2b9d0582e2.mp4";
+    M.v_r_grandma = "media/40585ea64f0dd5be7e78865aa359afd9.jpg"; M.v_r_grandma_mp4 = "media/4e5abd0204ec00d0c6a2143f4f36e86e.mp4";
+    M.v_r_beach = "media/5870d76a18ffe060c7c709ea2dfd25f7.jpg"; M.v_r_beach_mp4 = "media/3f8c78aa832f6b5437eeff61dcc700bb.mp4";
+    M.v_r_gym = "media/147e36e9360a30c3be509576a4d56ad5.jpg"; M.v_r_gym_mp4 = "media/5c2759af35ba87d5b6f010de6718e043.mp4";
+    M.v_r_match = "media/59386be69ff3b8ecc0974657ceeef1dd.jpg"; M.v_r_match_mp4 = "media/75aa922816d4408ce366f5f3b46b8b8f.mp4";
+    M.v_g1 = "media/dc93fbbb7dfd4ab42e48b4667792de54.jpg"; M.v_g1_mp4 = "media/bc6986ca61693e8b33b5009b3e02482c.mp4";
+    M.v_g2 = "media/b4c03f9939882e48c6156acf2be8e2e4.jpg"; M.v_g2_mp4 = "media/6f9c694a5ea56d350bba42a123e00785.mp4";
+    M.v_g3 = "media/e1d86b955d1c9a12a7faed2bdd7c8dc0.jpg"; M.v_g3_mp4 = "media/c6cbae2b55806b7fea42932ea73105cb.mp4";
+    M.v_g4 = "media/48548f58999af97e513b4e188d203cf4.jpg"; M.v_g4_mp4 = "media/1d96ba3b11b23ba82df75eabd4ef2d67.mp4";
+    M.v_g5 = "media/431015a70e2af732444c6c29d0f10596.jpg"; M.v_g5_mp4 = "media/0173d3be11636e21f08e381a31b84448.mp4";
+    return M;
+  }
+  cats() {
+    return {
+      career: { label: 'Pharmacist era', bg: '#4A2C1A', fg: '#F6EBD9', icon: 'M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7zM7 10l7 7' },
+      boss: { label: 'Boss moves', bg: '#D9A62E', fg: '#2B170C', icon: 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z' },
+      soul: { label: 'Heart & soul', bg: '#7A4A2A', fg: '#F6EBD9', icon: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+      people: { label: 'My people', bg: '#EADBC2', fg: '#4A2C1A', icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6' },
+      vibes: { label: 'Pure vibes', bg: '#F6EBD9', fg: '#4A2C1A', icon: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z' }
+    };
+  }
+  items() {
+    return [
+      { cat: 'career', media: ["v_r_compound", "p64", "v_compound"], reel: true, joke: "So bring deals o. I dey cook… sorry, I dey compound fire.", title: 'I compounded. Nobody died.', teaser: 'Learned to compound properly, for real patients.', note: 'This might sound funny, but this year I learned how to compound properly as a pharmacist. Real patients took the drugs I compounded and there was no issue. Nobody died. Nobody was injured. Glory to God.' },
+      { cat: 'career', media: ["v_preel", "p62", "v_labcoat", "v_pharmacy"], reel: true, joke: "Pharmacist wey sabi. Need drug advice? My DMs are open. Consultation fee na your love.", title: 'All in as a pharmacist', teaser: 'Internship done and dusted. I finally saw what’s possible.', note: 'I really went all in this year. I got to practise everything I learned in school during my internship, and I saw just how much is possible in this field. And guess what? I finished my internship this year! Pure bliss, and a little bittersweet, because that’s where I found people I like, and people who like me.' },
+      { cat: 'career', joke: "Two interviews, two wins, one dream job. HR, una see am? Na God o!", media: ["v_ireel", "p_interview", "v_interview", "p_offer"], reel: true, title: 'Two interviews. Two wins. One dream job.', teaser: 'Aced my first real interviews, then landed the role I’ve always wanted.', note: 'I did my first two real professional interviews this year, and I actually aced them and succeeded. Glory to God. Glory to God. And then? I found my dream job, in the exact role I’ve always wanted. I’m so glad I’m progressing career-wise.' },
+      { cat: 'career', media: ["v_lreel", "p79", "v_outreach", "p_cert1", "p_cert2"], reel: true, joke: "Certificates dey pile up like Lagos traffic. Small small, we dey move.", title: 'Levelling up', teaser: 'Certifications, outreaches and pushing myself.', note: 'I got certifications in different areas, took part in outreaches and did things that pushed my career forward. I pushed myself, and I grew.' },
+      { cat: 'boss', media: ["v_r_startup", "p54", "v_dila", "v_dilaapp"], reel: true, joke: "Watch this space. When we blow, no come dey form “I know her from way back.”", title: 'A startup with my friend', teaser: 'Small now. 2027? Watch out.', note: 'This year I started a startup with my friend. We’re not where we want to be yet, but watch out for us, because we’re coming in very heavy in 2027.' },
+      { cat: 'boss', joke: "LinkedIn dey grow, TikTok dey crawl small small. Abeg follow me make the algorithm notice me!", media: ["v_r_socials", "p_linkedin", "p_tiktok"], reel: true, links: [{ label: 'Follow me on LinkedIn', url: 'https://www.linkedin.com/in/ruth-ewebiyi' }, { label: 'Follow me on TikTok', url: 'https://www.tiktok.com/@ti.olu0' }], title: 'Putting myself out there', teaser: 'Grew on LinkedIn, and small small on TikTok.', note: 'This year I started putting myself more out here. I grew on LinkedIn to over 1,300 followers, and I’m growing small small on TikTok too. Showing up online was scary at first, but I did it anyway.' },
+      { cat: 'soul', media: ["v_greel", "v_pray", "v_cci", "v_purple", "v_tie", "v_red", "v_green"], reel: true, joke: "Front row for church now. Even pastor don sabi my face.", title: 'Closer to God', teaser: 'Found a local church I actually love.', note: 'I became more committed to God this year. I found a local church I enjoyed so much, and I attended very fervently.' },
+      { cat: 'soul', joke: "P.S. If you’re in Lagos and looking for a community like this, where you can grow in faith, find your purpose and be surrounded by genuinely good people, come check out Aletheia Lagos. I’d love to have you there.", media: ["v_areel", "v_group2", "v_al1", "v_al3", "v_al2", "v_intern", "v_al4"], reel: true, title: 'Joined Aletheia Lagos', teaser: 'My people: like-minded Christians growing on purpose.', note: 'This year I joined Aletheia Lagos, a community of like-minded Christians serving God, growing in purpose and spreading love. It’s been so much bliss and beauty from the day I walked in. I’ve grown so much in my spiritual journey, found people who pray with me and for me, and been reminded every week why community matters.' },
+      { cat: 'soul', media: ["v_r_sickle", "p56", "p57", "v_sickle"], reel: true, joke: "Warriors for real. Those children had more energy than all of us combined, and I needed a long nap afterwards. Worth every minute.", title: 'Sickle Cell Advocate outreach', teaser: 'Their first ever outreach, and I was there.', note: 'I joined the Sickle Cell Advocate’s first ever outreach, where we reached so many sickle cell warriors and just showed them love. We also hold monthly webinars to keep raising awareness and supporting warriors and their families. Grateful to be part of what Joanna Ilemobayo is building. One of the peak experiences of my year.' },
+      { cat: 'soul', media: ["v_r_books", "p52", "p53"], reel: true, joke: "Readers are leaders, and this year I took that personally. Next year? Even more books, and maybe I’ll actually take pictures.", title: 'Clearer mind, more books', teaser: 'Personal growth, but make it bookish.', note: 'I read books, and my thought process became so much clearer. Outliers made the photo shoot, but trust me, I read other books too. I just didn’t take pictures of them, lol. Spiritually, physically, career-wise and personally: I grew.' },
+      { cat: 'people', media: ["v_r_dhercie", "v_mercy", "p67"], reel: true, joke: "LUTH no be only hospital o. Na reunion centre too.", title: 'Bumped into Dhercie!', teaser: 'By chance, at LUTH, after so many years.', note: 'Meeting Dhercie Mels by chance at LUTH after so many years. What are the odds?!' },
+      { cat: 'people', media: ["v_r_grandma", "p77", "p76", "p78", "v_grandma"], reel: true, joke: "We dey fight, we dey settle, we dey eat. Na Nigerian grandma love language be that. P.S. Call your grandma today!", title: 'Grandma time', teaser: 'We fight. We fight. We fight. Still love her.', note: 'I saw my grandma a lot this year, way more than before. And even though we fight, we fight, we fight, I know she still loves me, and I love her so dearly.' },
+      { cat: 'people', media: ["v_r_beach", "p66", "p65", "v_beach"], reel: true, joke: "The plan finally left the group chat. Make una clap for us, e no easy.", title: 'The beach trip finally happened', teaser: 'It actually left the group chat!', note: 'For my friend’s birthday we went to the beach, and the outing finally left the group chat. Such a beautiful experience.' },
+      { cat: 'people', media: ["v_oreel", "p69", "p70", "p68", "p80", "p72", "p71", "v_pizza", "v_resto"], reel: true, joke: "Enjoyment minister, reporting for duty. My account dey vex, but my spirit dey happy.", title: 'Outings on outings', teaser: 'Food spots, visits, game nights, events.', note: 'We went out to eat, visited places, did game nights and went to so many events together. I’m just so grateful to my friends, and to God.' },
+      { cat: 'vibes', media: ["v_dreel", "v_dance1", "v_dance2", "v_dance3"], reel: true, joke: "If music play for this side, my leg go answer am. No permission needed.", title: 'I danced. A lot.', teaser: 'Honestly, I was almost always dancing.', note: 'I danced a lot this year. Like, a LOT. I was almost always dancing, and I laughed so much with my friends.' },
+      { cat: 'vibes', media: ["v_creel", "p60", "p61", "v_spag", "v_frice", "v_noodles", "v_penne", "v_crice", "v_jollof"], reel: true, joke: "Chef Ruth in the building. Cooking show? Abeg wait, e dey come.", title: 'Little chef era', teaser: 'So many recipes, so much good food.', note: 'I ate SO much good food this year. I tried different recipes, explored my options and became a little chef of my own making.' },
+      { cat: 'vibes', media: ["v_r_gym", "p63", "p73", "v_gym", "p58", "v_g1", "v_g2", "v_g3", "v_g4", "v_g5"], reel: true, joke: "I went to gym small and now I’m calling myself fitfam. Abs loading… very slowly.", title: 'Gym, with my friends', teaser: 'Finally started the gym with my friends.', note: 'I’ve always wanted to go to the gym, and this year I finally started, with my friends. It was so exciting.' },
+      { cat: 'vibes', media: ["v_r_match", "v_match1", "v_match2"], reel: true, joke: "We won! Other branches fit come learn from us. No vex o.", title: 'CCI match: we WON', teaser: 'My branch took it, and I was there.', note: 'I went to watch the CCI football match, and my branch of CCI won. Being there physically was so exhilarating.' }
+    ];
+  }
+  renderVals() {
+    const s = this.state;
+    const cats = this.cats();
+    const M = this.media();
+    this._reels = this._reels || new Set();
+    const tryPlay = (el) => { el.muted = true; el.playsInline = true; const pr = el.play && el.play(); if (pr && pr.catch) pr.catch(() => {}); };
+    if (!this._io && typeof IntersectionObserver !== 'undefined') {
+      this._io = new IntersectionObserver((ents) => ents.forEach((en) => { const el = en.target; if (en.isIntersecting) tryPlay(el); else { try { el.pause(); } catch (e) {} } }), { rootMargin: '200px' });
+    }
+    const vrefFn = (el) => { if (el) { this._reels.add(el); el.muted = true; if (this._io) { if (!el._obs) { el._obs = true; this._io.observe(el); } } else tryPlay(el); if (!el._hooked) { el._hooked = true; el.addEventListener('canplay', () => { if (el.paused && (!this._io || el._vis !== false)) tryPlay(el); }); } } };
+    const all = this.items().map((it, i) => {
+      const c = cats[it.cat];
+      const md = (it.media || []).map((k) => {
+        const v = k.indexOf('v_') === 0;
+        return {
+isVideo: v, src: v ? M[k + '_mp4'] : M[k], poster: v ? M[k] : '', thumb: M[k] };
+      });
+      const nv = md.filter((x) => x.isVideo).length, np = md.length - nv;
+      const lab = [np ? np + (np > 1 ? ' photos' : ' photo') : '', nv ? nv + (nv > 1 ? ' videos' : ' video') : ''].filter(Boolean).join(' · ');
+      return Object.assign({}, it, { id: i, num: (i < 9 ? '0' : '') + (i + 1), catLabel: c.label, tileBg: c.bg, tileFg: c.fg, icon: c.icon,
+        md: md, hasCover: md.length > 0, cover: md.length ? md[0].thumb : '', mediaLabel: lab ? lab + ' · tap to see' : '', hasReel: !!it.reel, reelSrc: it.reel && md.length ? md[0].src : '', vref: vrefFn,
+        thumbs: md.slice(it.reel ? 1 : 0).slice(0, 4).map((x) => ({ thumb: x.thumb, isVideo: x.isVideo })), hasMore: md.length - (it.reel ? 1 : 0) > 4, more: '+' + (md.length - (it.reel ? 1 : 0) - 4),
+        isDeck: md.length > 1, countLabel: md.length ? (lab + ' inside') : 'Story inside', cta: md.length ? 'Open' : 'Read',
+        numFg: md.length ? '#FFFFFF' : c.fg, numShadow: md.length ? '2px 2px 0 #2B170C' : 'none' });
+    });
+    const shownRaw = s.cat === 'all' ? all : all.filter((it) => it.cat === s.cat);
+    const shown = shownRaw.map((it, k) => Object.assign({}, it, { isFirst: k === 0, open: () => this.setState({ openId: it.id, mi: 0 }) }));
+    const pos = shownRaw.findIndex((it) => it.id === s.openId);
+    const cur = s.openId === null ? all[0] : all[s.openId];
+    const step = (d) => {
+      if (pos < 0) return;
+      const n = shownRaw.length;
+      this.setState({ openId: shownRaw[(pos + d + n) % n].id, mi: 0 });
+    };
+    const chipKeys = ['all'].concat(Object.keys(cats));
+    const palette = ['#D9A62E', '#4A2C1A', '#FFFFFF', '#7A4A2A'];
+    const confetti = [];
+    const cols = ['#D9A62E', '#4A2C1A', '#FFFFFF', '#7A4A2A', '#E2B647', '#C98B5A'];
+    for (let k = 0; k < 90; k++) {
+      const shape = k % 4;
+      const w = shape === 1 ? 10 : 6 + (k % 4) * 3;
+      confetti.push({ left: (k * 37 + (k % 9) * 3 + 2) % 100, w: w, h: shape === 1 ? 10 : (shape === 2 ? 6 : 14 + (k % 3) * 4), r: shape === 1 ? '50%' : '3px',
+        bg: cols[(k * 5) % cols.length], op: 0.75 + (k % 3) * 0.1, dur: 3 + (k % 6) * 0.7, delay: ((k * 7) % 40) * 0.12 });
+    }
+    const T = {"t_dance": "media/5358fb4de054c1ef0f09dd6b50bbdd93.mp4", "t_beach": "media/2d42d95fbd3a4a2e1e719fb62799d21d.mp4", "t_match": "media/d94839025b5f319be6b40c37a4cdbd34.mp4", "t_sickle": "media/5d68229e81dda9a28eee941ca89cae84.mp4", "t_spag": "media/96ac377437525448167a445b5058dc24.mp4", "t_gym": "media/323cae6866fb2df266735c2f1d4724f4.mp4"};
+    const vref = (el) => { if (el) { el.muted = true; const pr = el.play && el.play(); if (pr && pr.catch) pr.catch(() => {}); } };
+    const mk = (keys) => {
+      const one = keys.map((k, i) => ({ isVideo: !!T[k], isImg: !T[k], src: T[k] || M[k], rot: [-3, 2, -1.5, 3, -2, 1][i % 6], vref: vref }));
+      return one.concat(one);
+    };
+    const rowA = mk(['t_dance', 'p66', 'p60', 't_match', 'p77', 'p64', 't_spag', 'p54']);
+    const rowB = mk(['p56', 't_beach', 'p69', 'p62', 't_sickle', 'p59', 't_gym', 'p63']);
+
+    const gq = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    const giftCats = { books: { label: 'Books', bg: '#E8C27A' }, exp: { label: 'Experiences', bg: '#F6EBD9' }, home: { label: 'Home', bg: '#D9A62E' }, shop: { label: 'Shopping', bg: '#EAD7BB' } };
+    const G = [
+      ['books', '📘', 'Influence', 'Robert Cialdini', 'The classic on why people say yes. For work, obviously… and for convincing you to get me the next item.', gq('Influence The Psychology of Persuasion Cialdini book')],
+      ['books', '🧪', 'Alchemy', 'Rory Sutherland', 'Why the "illogical" idea so often wins. My kind of marketing magic.', gq('Alchemy Rory Sutherland book')],
+      ['books', '🏭', 'The Choice Factory', 'Richard Shotton', 'The behavioural biases behind what we buy, in bite-size chapters.', gq('The Choice Factory Richard Shotton book')],
+      ['books', '🦠', 'Contagious', 'Jonah Berger', 'Why things catch on. My next campaign go viral, watch.', gq('Contagious Why Things Catch On Jonah Berger book')],
+      ['books', '🧠', 'Thinking, Fast and Slow', 'Daniel Kahneman', 'The deep one on how we really make decisions. Heavy book, heavier brain.', gq('Thinking Fast and Slow Kahneman book')],
+      ['books', '🪝', 'Hooked', 'Nir Eyal', 'How products build habits. Very useful for a certain startup 👀', gq('Hooked Nir Eyal book')],
+      ['books', '🙃', 'Predictably Irrational', 'Dan Ariely', 'Proof that none of us are as logical as we think.', gq('Predictably Irrational Dan Ariely book')],
+      ['exp', '🚡', 'Obudu Mountain Resort', 'Cross River', 'Cable car above the clouds. I want cold-weather pictures, abeg.', gq('Obudu Mountain Resort')],
+      ['exp', '🏝️', 'La Campagne Tropicana', 'Ibeju-Lekki, Lagos', 'Beach, huts, culture and food. Lagos, but make it soft life.', gq('La Campagne Tropicana Beach Resort')],
+      ['exp', '♨️', 'Ikogosi Warm Springs', 'Ekiti', 'Where a warm spring and a cold spring meet. Nature is showing off.', gq('Ikogosi Warm Springs resort')],
+      ['exp', '🐘', 'Yankari Game Reserve', 'Bauchi', 'Elephants, safari drives and the Wikki warm spring. Nat Geo who?', gq('Yankari Game Reserve')],
+      ['exp', '💦', 'Erin-Ijesha Waterfalls', 'Osun', 'A waterfall with seven levels. I will reach level two and take pictures.', gq('Erin Ijesha Waterfalls')],
+      ['exp', '🎭', 'Calabar Carnival', 'Cross River · December', "Africa's biggest street party. I'm already stretching.", gq('Calabar Carnival')],
+      ['exp', '🎤', 'Concert tickets', 'Any good concert', "I will scream every lyric, even the ones I don't know.", ''],
+      ['home', '🍗', 'Air fryer', 'Little chef era, upgraded', 'Crispy wings with no oil wahala. Chef Ruth is levelling up.', ''],
+      ['home', '🍲', 'Microwave', 'Big girl essentials', 'For reheating jollof like a proper adult.', ''],
+      ['home', '💻', 'A workstation', 'Desk and comfy chair, God willing', 'The startup is going hard in 2027. It needs an office corner.', ''],
+      ['home', '🏠', 'Home appliances', 'For the big girl apartment', 'Big girl apartment, big girl appliances. Surprise me!', ''],
+      ['shop', '👠', 'Brown heels', 'Brown, obviously', "You've seen the colour palette. You know the vibes.", ''],
+      ['shop', '👗', 'Gowns', 'Owambe, dinner, or just because', 'Every outing deserves a main-character gown.', ''],
+      ['shop', '👚', 'Clothes', 'Wardrobe refresh', 'My wardrobe grew this year too. Help it grow some more.', ''],
+      ['shop', '👟', 'Sneakers', 'Gym, outings, dancing', 'For the gym, the outings, and dancing a lot (see exhibit 16).', ''],
+      ['shop', '🌸', 'Perfumes', 'Smell-good era', 'So I can smell like answered prayers.', ''],
+      ['shop', '🎟️', 'Shopping vouchers', 'Let me pick', "Can't decide? Let me choose. I'm very good at it.", '']
+    ];
+    const gifts = G.map((r, i) => ({ cat: r[0], emoji: r[1], title: r[2], sub: r[3], line: r[4], url: r[5], hasUrl: /^https:\/\//.test(r[5]), catLabel: giftCats[r[0]].label, tileBg: giftCats[r[0]].bg, wig: (2.4 + (i % 5) * 0.35).toFixed(2) }));
+    const giftKeys = ['all', 'books', 'exp', 'home', 'shop'];
+    const giftShown = s.giftCat === 'all' ? gifts : gifts.filter((g) => g.cat === s.giftCat);
+    const bgs = ['#F6EBD9', '#D9A62E', '#FFFFFF'];
+    const rots = [-2, 1.5, -1, 2.5];
+    return {
+      toggleSound: () => this.toggleSound(),
+      soundOn: !this.isMuted(),
+      soundOff: this.isMuted(),
+      soundLabel: this.isMuted() ? 'Turn sound on' : 'Turn sound off',
+      closed: !s.opened,
+      opened: s.opened,
+      curtainL: s.opened ? 'translateX(-105%)' : 'translateX(0)',
+      curtainR: s.opened ? 'translateX(105%)' : 'translateX(0)',
+      curtainEvents: s.opened ? 'none' : 'auto',
+      open: () => { if (!this._io) (this._reels || new Set()).forEach((el) => { try { el.muted = true; el.play(); } catch (e) {} }); this._wantMusic = true; setTimeout(() => this.startMusic(), 250); this.sfx('swoosh'); setTimeout(() => this.sfx('pop'), 900); this.setState({ opened: true }); },
+      confetti: confetti,
+      burst: Array.from({ length: 80 }, (_, k) => {
+        const ang = (k / 80) * Math.PI * 2 + (k % 5) * 0.13;
+        const dist = 220 + (k % 7) * 70;
+        const shape = k % 3;
+        return { dx: Math.round(Math.cos(ang) * dist * 1.5), dy: Math.round(Math.sin(ang) * dist - 120), rot: (k % 2 ? 1 : -1) * (180 + (k % 6) * 60),
+          w: shape === 1 ? 12 : 8 + (k % 3) * 3, h: shape === 1 ? 12 : 16 + (k % 4) * 3, r: shape === 1 ? '50%' : '3px',
+          bg: cols[(k * 7) % cols.length], dur: 1.8 + (k % 5) * 0.25, delay: 0.9 + (k % 4) * 0.05 };
+      }),
+      rowA: rowA,
+      rowB: rowB,
+      peakCount: all.length,
+      chips: chipKeys.map((k) => ({
+        label: k === 'all' ? 'All (' + all.length + ')' : cats[k].label,
+        bg: s.cat === k ? '#4A2C1A' : '#FFFFFF',
+        fg: s.cat === k ? '#F6EBD9' : '#4A2C1A',
+        pick: () => this.setState({ cat: k })
+      })),
+      shown: shown,
+      railRef: (el) => { this._rail = el; },
+      railLeft: () => { if (this._rail) this._rail.scrollBy({ left: -620, behavior: 'smooth' }); },
+      railRight: () => { if (this._rail) this._rail.scrollBy({ left: 620, behavior: 'smooth' }); },
+      gridMode: !!s.showAll,
+      railMode: !s.showAll,
+      toggleAll: () => this.setState({ showAll: !this.state.showAll }),
+      allLabel: s.showAll ? 'Back to the carousel' : 'See all ' + shown.length + ' at a glance',
+      allBg: s.showAll ? '#4A2C1A' : '#FFFFFF',
+      allFg: s.showAll ? '#F6EBD9' : '#4A2C1A',
+      hasOpen: s.openId !== null,
+      cur: cur,
+      hasMedia: cur.md.length > 0,
+      noMedia: cur.md.length === 0,
+      viewerBg: cur.md.length ? '#2B170C' : cur.tileBg,
+      curMedia: cur.md[Math.min(s.mi || 0, Math.max(cur.md.length - 1, 0))] || { src: '', poster: '' },
+      curIsVideo: cur.md.length > 0 && cur.md[Math.min(s.mi || 0, cur.md.length - 1)].isVideo,
+      curIsImg: cur.md.length > 0 && !cur.md[Math.min(s.mi || 0, cur.md.length - 1)].isVideo,
+      hasLinks: !!(cur.links && cur.links.length),
+      curLinks: (cur.links || []).filter((l) => /^https:\/\//.test(l.url)),
+      curAuto: !!(cur.reel && (s.mi || 0) === 0),
+      mediaCounter: (Math.min(s.mi || 0, Math.max(cur.md.length - 1, 0)) + 1) + ' / ' + cur.md.length,
+      multiMedia: cur.md.length > 1,
+      prevMedia: () => { const L = cur.md.length; this.setState({ mi: ((this.state.mi || 0) - 1 + L) % L }); },
+      nextMedia: () => { const L = cur.md.length; this.setState({ mi: ((this.state.mi || 0) + 1) % L }); },
+      thumbs: cur.md.map((m, k) => ({ thumb: m.thumb, isVideo: m.isVideo, label: (m.isVideo ? 'Video ' : 'Photo ') + (k + 1), ring: k === (s.mi || 0) ? '#D9A62E' : '#4A2C1A', pick: () => this.setState({ mi: k }) })),
+      close: () => { if (this._wantMusic) this.startMusic(); this.setState({ openId: null }); },
+      vidPlay: () => this.stopMusic(),
+      vidStop: () => { if (this._wantMusic) this.startMusic(); },
+      prev: () => step(-1),
+      next: () => step(1),
+      draft: s.draft,
+      onType: (e) => this.setState({ draft: e.target.value, wErr: '' }),
+      wName: s.wName,
+      onName: (e) => this.setState({ wName: e.target.value, wErr: '' }),
+      wMem: s.wMem,
+      onMem: (e) => this.setState({ wMem: e.target.value }),
+      wErr: !!s.wErr,
+      wErrMsg: s.wErr,
+      addWish: () => {
+        const name = this.state.wName.trim(), text = this.state.draft.trim(), mem = this.state.wMem.trim();
+        if (!name) { this.sfx('buzz'); this.setState({ wErr: 'Add your name, so I know who to thank 😌' }); return; }
+        if (!text) { this.sfx('buzz'); this.setState({ wErr: "Your wish is empty. Don't be shy now." }); return; }
+        const list = [{ name: name, text: text, mem: mem, at: Date.now() }].concat(this.state.wishes);
+        this.saveWishes(list);
+        window.Shared.insert('wishes', { name: name.slice(0, 40), text: text.slice(0, 400), mem: mem ? mem.slice(0, 400) : null });
+        this.sfx('pop');
+        this.setState({ wishes: list, draft: '', wMem: '', wErr: '' });
+      },
+      noWishes: s.wishes.length === 0,
+      wishCount: s.wishes.length === 0 ? 'The wall is waiting…' : s.wishes.length + (s.wishes.length === 1 ? ' wish' : ' wishes') + ' on the wall 💛',
+      wishes: s.wishes.map((w, i) => ({ name: w.name || 'Someone lovely', text: w.text, mem: w.mem || '', hasMem: !!w.mem, bg: bgs[i % 3], rot: rots[i % 4] })),
+      thanksDots: Array.from({ length: 22 }, (_, k) => ({ x: (k * 37) % 100, y: (k * 53 + 11) % 100, s: 8 + (k % 5) * 5, c: ['#D9A62E', '#F6EBD9', '#FFFFFF', '#E8C27A'][k % 4], t: (2 + (k % 4) * 0.6).toFixed(1) })),
+      toTop: () => { this.sfx('swoosh'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } },
+      giftChips: giftKeys.map((k) => ({
+        label: k === 'all' ? 'Everything (' + gifts.length + ')' : giftCats[k].label + ' (' + gifts.filter((g) => g.cat === k).length + ')',
+        bg: s.giftCat === k ? '#4A2C1A' : '#FFFFFF',
+        fg: s.giftCat === k ? '#F6EBD9' : '#4A2C1A',
+        pick: () => { this.sfx('pop'); this.setState({ giftCat: k }); }
+      })),
+      giftShown: giftShown,
+      copyLabel: s.copied ? 'Copied! Thank you 💛' : 'Copy account number',
+      copyAcct: () => {
+        const n = '8114843246';
+        const done = () => { this.sfx('ding'); this.setState({ copied: true }); clearTimeout(this._cpT); this._cpT = setTimeout(() => this.setState({ copied: false }), 2600); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(n).then(done, () => { this.fallbackCopy(n); done(); }); }
+          else { this.fallbackCopy(n); done(); }
+        } catch (e) { this.fallbackCopy(n); done(); }
+      },
+      pray: () => { this.sfx('fanfare'); window.Shared.insert('prayers', {}); this.setState({ prayed: (this.state.prayed || 0) + 1, prayTotal: this.state.prayTotal == null ? null : this.state.prayTotal + 1 }); },
+      prayedSome: (s.prayed || 0) > 0,
+      prayLabel: (s.prayed || 0) > 0 ? 'Pray again 🙏' : 'I prayed for Ruth 🙏',
+      prayBg: (s.prayed || 0) > 0 ? '#D9A62E' : '#F6EBD9',
+      prayFg: '#2B170C',
+      prayNote: ((s.prayed || 0) === 1 ? 'Amen! The chicken and I receive it 🐔💛' : 'Amen x' + s.prayed + '! You are a real prayer warrior 💛') + (s.prayTotal ? ' · ' + s.prayTotal + (s.prayTotal === 1 ? ' prayer' : ' prayers') + ' sent for Ruth so far' : '')
+    };
+  }
+}
+
+bootDC(Component, document.getElementById('tpl'), document.getElementById('app'), {});
+</script>
+</body>
+</html>

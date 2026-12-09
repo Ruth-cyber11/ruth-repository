@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How well do you know Ruth? 🎂</title>
+<meta name="description" content="Ruth's birthday space. Pass the quiz to get in.">
+<meta property="og:title" content="How well do you know Ruth? 🎂">
+<meta property="og:description" content="How well do you know Ruth? Friend or foe? Pass the quiz to get in.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6EBD9}
+a{color:#4A2C1A}a:hover{color:#2B170C}
+.opt{transition:transform .15s, box-shadow .15s}.opt:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #4A2C1A!important}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(760px) rotate(600deg)}}
+@keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes ticketIn{0%{opacity:0;transform:translateY(80px) rotate(12deg) scale(.6)}100%{opacity:1;transform:none}}
+@keyframes stamp{0%{opacity:0;transform:translateY(-50%) rotate(-14deg) scale(3)}100%{opacity:1;transform:translateY(-50%) rotate(-14deg) scale(1)}}
+@keyframes wig2{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+
+<div style="min-height: 100vh; box-sizing: border-box; background: #F6EBD9; background-image: radial-gradient(#E3CFAE 2px, transparent 2px); background-size: 28px 28px; color: #4A2C1A; font-family: 'Fredoka', sans-serif; font-size: 18px; line-height: 1.5; display: flex; align-items: center; justify-content: center; padding: 48px 20px">
+<div style="width: 100%; max-width: {{cardMax}}; background: #FFFFFF; border: 3px solid #4A2C1A; border-radius: 36px; box-shadow: 12px 12px 0 #4A2C1A; padding: 48px 40px; box-sizing: border-box; position: relative; overflow: hidden; animation: pop .35s ease-out">
+
+<!-- INTRO -->
+<sc-if value="{{isIntro}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 36px; align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px">
+<div style="display: inline-block; background: #D9A62E; color: #2B170C; font-weight: 700; padding: 8px 18px; border-radius: 12px; border: 2px solid #4A2C1A; transform: rotate(-3deg); box-shadow: 4px 4px 0 #4A2C1A">Halt! Security checkpoint</div>
+<h1 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(40px, 5.6vw, 64px); line-height: 1; margin: 6px 0 0">How well do you know Ruth?</h1>
+<p style="margin: 0; font-size: 22px; font-weight: 600; color: #7A4A2A">Friend or foe? Ten questions will tell.</p>
+<div style="display: flex; gap: 18px; align-items: center">
+<img src="media/df9e3b3a343866af8a65ee800aa00fb3.jpg" alt="Caricature of Ruth peering over her glasses, next to a chicken giving you the side-eye" style="flex: none; width: 128px; height: 170px; object-fit: cover; object-position: 60% 30%; border: 3px solid #4A2C1A; border-radius: 16px; transform: rotate(-4deg); box-shadow: 5px 5px 0 #D9A62E">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 18px"><strong>Oh, and meet my chicken.</strong> He’s watching you. Every right answer, he nods. Every wrong one, he takes notes. Personally.</p>
+<p style="margin: 0; font-size: 16px; color: #7A4A2A">Your score goes on the board for everyone to see. No pressure.</p>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 6px 14px; border-radius: 999px; border: 2px solid #4A2C1A; background: #F6EBD9; font-weight: 600; font-size: 16px">{{totalLabel}}</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 2px solid #4A2C1A; background: #F6EBD9; font-weight: 600; font-size: 16px">{{passLabel}}</span>
+<span style="padding: 6px 14px; border-radius: 999px; border: 2px solid #4A2C1A; background: #F6EBD9; font-weight: 600; font-size: 16px">No googling</span>
+</div>
+<label for="guestName" style="font-weight: 700; margin-top: 6px">First, who goes there?</label>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; width: 100%">
+<input id="guestName" value="{{name}}" onChange="{{onName}}" maxLength="24" placeholder="Your name (or alias, coward)" style="flex: 1 1 220px; min-height: 56px; padding: 0 20px; border-radius: 999px; border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; box-sizing: border-box">
+<button onClick="{{start}}" style="min-height: 56px; padding: 0 30px; border-radius: 999px; border: 3px solid #4A2C1A; background: #4A2C1A; color: #F6EBD9; font: 700 20px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 5px 5px 0 #D9A62E">Start the quiz</button>
+</div>
+<sc-if value="{{nameErr}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -6px 0 0; font-weight: 700; color: #B23A2A">Nice try. We need a name for the board.</p>
+</sc-if>
+</div>
+
+<div style="flex: 1 1 300px; min-width: 0; background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 26px; padding: 22px 20px; box-shadow: 6px 6px 0 #D9A62E; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#4A2C1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>
+<h2 style="margin: 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 28px; line-height: 1">Hall of fame<br><span style="font-size: 18px; color: #7A4A2A">(and shame)</span></h2>
+</div>
+<sc-if value="{{boardEmpty}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0; padding: 22px 12px; text-align: center; border: 2px dashed #C9B497; border-radius: 16px; font-weight: 600; color: #7A5A43">Nobody on the board yet. Be the first legend (or the first foe).</p>
+</sc-if>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{board}}" as="r" hint-placeholder-count="0">
+<li style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #4A2C1A; border-radius: 14px; padding: 8px 12px">
+<span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: {{r.medal}}; color: {{r.medalFg}}; border: 2px solid #4A2C1A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">{{r.rank}}</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</span>
+<span style="display: block; font-size: 13px; color: #7A4A2A; font-weight: 600">{{r.verdict}}</span>
+</span>
+<span style="flex: none; font-family: 'Bagel Fat One', sans-serif; font-size: 20px">{{r.score}}</span>
+</li>
+</sc-for>
+</ol>
+</div>
+</div>
+</sc-if>
+
+<!-- QUESTION -->
+<sc-if value="{{isQuestion}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<span style="font-weight: 700; color: #7A4A2A">{{progressLabel}}</span>
+<div style="display: flex; gap: 8px">
+<sc-for list="{{dots}}" as="d" hint-placeholder-count="10">
+<span style="display: block; width: 22px; height: 12px; border-radius: 999px; border: 2px solid #4A2C1A; background: {{d.bg}}"></span>
+</sc-for>
+</div>
+</div>
+<h2 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(30px, 4.5vw, 44px); line-height: 1.1; margin: 0">{{qText}}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+<button class="opt" onClick="{{o.pick}}" disabled="{{answered}}" style="min-height: 72px; text-align: left; padding: 16px 20px; border-radius: 20px; border: 2px solid #4A2C1A; background: {{o.bg}}; color: {{o.fg}}; opacity: {{o.op}}; text-decoration: {{o.deco}}; font: 600 19px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #4A2C1A; display: flex; gap: 14px; align-items: center">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #D9A62E; color: #2B170C; border: 2px solid #4A2C1A; display: flex; align-items: center; justify-content: center; font-weight: 700">{{o.letter}}</span>
+<span>{{o.text}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{answered}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; background: {{fbBg}}; color: {{fbFg}}; border: 2px solid #4A2C1A; border-radius: 20px; padding: 18px 22px; animation: pop .25s ease-out">
+<div style="flex: 1 1 320px; min-width: 0">
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: 26px; line-height: 1.1">{{fbTitle}}</div>
+<p style="margin: 6px 0 0; font-weight: 500">{{fbMsg}}</p>
+<sc-if value="{{showRight}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 6px 0 0; font-weight: 700">Right answer: {{rightText}}</p>
+</sc-if>
+</div>
+<button onClick="{{next}}" style="flex: none; min-height: 52px; padding: 0 28px; border-radius: 999px; border: 2px solid #4A2C1A; background: #4A2C1A; color: #F6EBD9; font: 700 18px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 4px 4px 0 #D9A62E">{{nextLabel}}</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- PASSED -->
+<sc-if value="{{isPass}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+<sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+<span aria-hidden="true" style="position: absolute; top: -40px; left: {{c.left}}%; width: {{c.w}}px; height: 16px; border-radius: 3px; background: {{c.bg}}; animation: fall {{c.dur}}s ease-in {{c.delay}}s infinite; pointer-events: none"></span>
+</sc-for>
+
+<sc-if value="{{noTicket}}" hint-placeholder-val="{{ true }}">
+<svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Gold medal" style="animation: bob 2.4s ease-in-out infinite">
+<path d="M40 8 L52 48 M80 8 L68 48" stroke="#4A2C1A" stroke-width="10" stroke-linecap="round"/>
+<circle cx="60" cy="76" r="34" fill="#D9A62E" stroke="#4A2C1A" stroke-width="4"/>
+<circle cx="60" cy="76" r="22" fill="none" stroke="#4A2C1A" stroke-width="3" stroke-dasharray="4 5"/>
+<path d="M50 76 l7 7 l14 -15" fill="none" stroke="#4A2C1A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<h1 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(40px, 6vw, 64px); line-height: 1; margin: 0; animation: pop .5s cubic-bezier(.2,.9,.3,1.5)">Certified Ruth expert!</h1>
+<p style="margin: 0; font-size: 22px; font-weight: 600">{{scoreLabel}}</p>
+<p style="margin: 0; display: inline-block; background: #F6EBD9; border: 2px solid #4A2C1A; border-radius: 999px; padding: 6px 16px; font-weight: 700">{{rankLabel}}</p>
+<p style="margin: 0; max-width: 480px">{{resultNote}}</p>
+<button onClick="{{claim}}" style="margin-top: 10px; min-height: 68px; padding: 0 40px; border-radius: 999px; border: 3px solid #2B170C; background: #D9A62E; color: #2B170C; font: 400 26px 'Bagel Fat One', sans-serif; cursor: pointer; box-shadow: 0 0 0 8px rgba(217,166,46,.3), 6px 6px 0 #2B170C; animation: throb 1.4s ease-in-out infinite; display: inline-flex; align-items: center; gap: 12px">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-4a2 2 0 0 0 0-4V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z" transform="translate(0 1.5)"/><path d="M14 5.5v13" stroke-dasharray="2 2"/></svg>
+Claim your VIP pass</button>
+<button onClick="{{restart}}" style="min-height: 44px; padding: 0 18px; border: none; background: none; color: #7A4A2A; font: 600 16px 'Fredoka', sans-serif; text-decoration: underline; cursor: pointer">or take the quiz again, show-off</button>
+</sc-if>
+
+<sc-if value="{{hasTicket}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-weight: 700; color: #7A4A2A; letter-spacing: .08em; text-transform: uppercase; font-size: 15px; animation: pop .4s ease-out">Pass printed. Doors unlocking…</p>
+<a href="birthday.html" aria-label="Enter Ruth’s birthday space with your VIP pass" style="display: block; text-decoration: none; color: #2B170C; animation: ticketIn .9s cubic-bezier(.2,.9,.3,1.3) both">
+<div style="position: relative; width: min(560px, 82vw); display: flex; border: 3px solid #2B170C; border-radius: 22px; background: #D9A62E; box-shadow: 10px 10px 0 #2B170C; overflow: hidden; text-align: left; animation: wig2 2.6s ease-in-out 1.2s infinite">
+<div style="flex: 1; padding: 22px 26px; border-right: 3px dashed #2B170C; background: repeating-linear-gradient(135deg, #D9A62E 0 18px, #E2B647 18px 36px)">
+<div style="font-weight: 700; font-size: 14px; letter-spacing: .12em; text-transform: uppercase">VIP · Admit one</div>
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: clamp(30px, 5vw, 44px); line-height: 1; margin: 8px 0">Ruth’s Birthday Space</div>
+<div style="font-weight: 600; font-size: 16px">Holder: a certified Ruth expert · {{ticketScore}}</div>
+</div>
+<div style="width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #F6EBD9; padding: 12px 8px">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>
+<div style="font-weight: 700; font-size: 13px; text-align: center; line-height: 1.2">SEAT<br>Front row</div>
+</div>
+<div aria-hidden="true" style="position: absolute; right: 92px; top: 50%; width: 150px; padding: 6px 0; border: 4px solid #B23A2A; border-radius: 10px; color: #B23A2A; font: 400 24px 'Bagel Fat One', sans-serif; text-align: center; transform: translateY(-50%) rotate(-14deg); background: rgba(246,235,217,.85); animation: stamp .45s cubic-bezier(.2,.9,.3,1.4) .8s both">APPROVED</div>
+</div>
+</a>
+<p style="margin: 6px 0 0; font-size: 20px; font-weight: 700; animation: throb 1.4s ease-in-out infinite">Tap your pass to walk in →</p>
+</sc-if>
+</div>
+</sc-if>
+
+<!-- FAILED -->
+<sc-if value="{{isFail}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<div style="position: relative; width: 220px; height: 190px">
+<div style="position: absolute; right: -40px; top: 0; background: #FFFFFF; border: 2px solid #4A2C1A; border-radius: 18px; padding: 6px 14px; font-weight: 700; transform: rotate(6deg)">bawk?!</div>
+<svg width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="A disappointed cartoon chicken" style="animation: bob 1.6s ease-in-out infinite">
+<path d="M78 34 q6 -22 18 -6 q8 -18 18 2 q12 -10 10 12" fill="#D9A62E" stroke="#4A2C1A" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="98" cy="104" rx="62" ry="58" fill="#FFFFFF" stroke="#4A2C1A" stroke-width="5"/>
+<path d="M64 112 q-26 4 -18 30 q20 -2 30 -18" fill="#F6EBD9" stroke="#4A2C1A" stroke-width="4" stroke-linejoin="round"/>
+<path d="M76 70 l14 4 M112 74 l14 -4" stroke="#4A2C1A" stroke-width="4" stroke-linecap="round"/>
+<circle cx="84" cy="84" r="6" fill="#4A2C1A"/>
+<circle cx="118" cy="84" r="6" fill="#4A2C1A"/>
+<path d="M92 96 l10 -4 l10 4 l-10 10 z" fill="#D9A62E" stroke="#4A2C1A" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100 106 q4 10 -2 16 q-6 -6 2 -16" fill="#C0533A" stroke="#4A2C1A" stroke-width="2"/>
+<path d="M82 160 v20 m-8 0 h16 M114 160 v20 m-8 0 h16" stroke="#D9A62E" stroke-width="5" stroke-linecap="round"/>
+</svg>
+</div>
+<h1 style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(36px, 6vw, 60px); line-height: 1.05; margin: 0">So you don’t even know Ruth?</h1>
+<p style="margin: 0; font-size: 22px; font-weight: 600">{{scoreLabel}}</p>
+<p style="margin: 0; display: inline-block; background: #F6EBD9; border: 2px solid #4A2C1A; border-radius: 999px; padding: 6px 16px; font-weight: 700">{{rankLabel}}</p>
+<p style="margin: 0; max-width: 480px">{{resultNote}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px">
+<button onClick="{{restart}}" style="min-height: 60px; padding: 0 36px; border-radius: 999px; border: 3px solid #4A2C1A; background: #D9A62E; color: #2B170C; font: 700 20px 'Fredoka', sans-serif; cursor: pointer; box-shadow: 5px 5px 0 #4A2C1A">Redo the quiz</button>
+<a href="birthday.html" style="min-height: 60px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 30px; border-radius: 999px; border: 2px solid #4A2C1A; background: #FFFFFF; color: #4A2C1A; font-weight: 700; font-size: 18px; text-decoration: none">Enter the website anyway</a>
+</div>
+</div>
+</sc-if>
+
+</div>
+<button onClick="{{toggleSound}}" aria-label="{{soundLabel}}" title="{{soundLabel}}" style="position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #2B170C; background: #D9A62E; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 4px 4px 0 #2B170C">
+<sc-if value="{{soundOn}}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></sc-if>
+<sc-if value="{{soundOff}}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B170C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg></sc-if>
+</button>
+</div>
+</template>
+<script src="js/preact.min.js"></script>
+<script src="config.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/dc-runtime.js"></script>
+<script>
+
+class Component extends DCLogic {
+  audio() {
+    if (this._ac) return this._ac;
+    try { const AC = window.AudioContext || window.webkitAudioContext; this._ac = AC ? new AC() : null; } catch (e) { this._ac = null; }
+    return this._ac;
+  }
+  isMuted() {
+    if (this.state && typeof this.state.muted === 'boolean') return this.state.muted;
+    try { return window.localStorage.getItem('ruthSound') === 'off'; } catch (e) { return false; }
+  }
+  toggleSound() {
+    const m = !this.isMuted();
+    try { window.localStorage.setItem('ruthSound', m ? 'off' : 'on'); } catch (e) {}
+    this.setState({ muted: m });
+    if (m) this.stopMusic(); else { this.sfx('ding'); if (this._wantMusic) this.startMusic(); }
+  }
+  tone(ac, t, f1, f2, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  noise(ac, t, dur, vol, f1, f2) {
+    const len = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), flt = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; flt.type = 'bandpass'; flt.Q.value = 0.8; flt.frequency.setValueAtTime(f1, t); if (f2) flt.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur);
+  }
+  startMusic() {
+    if (this.isMuted() || this._mus) return;
+    const ac = this.audio(); if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    const master = ac.createGain(); master.gain.setValueAtTime(0.6, ac.currentTime); master.gain.linearRampToValueAtTime(1, ac.currentTime + 0.4);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    master.connect(comp); comp.connect(ac.destination);
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    const noiseBuf = (() => { const l = Math.floor(ac.sampleRate * 0.3), b = ac.createBuffer(1, l, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const env = (g, t, v, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+    const kick = (t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18); env(g, t, 0.55, 0.003, 0.25); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3); };
+    const hit = (t, type, f, v, d) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; env(g, t, v, 0.002, d); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + d + 0.02); };
+    const snare = (t) => { hit(t, 'bandpass', 1900, 0.3, 0.14); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 190; env(g, t, 0.12, 0.002, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1); };
+    const note = (t, m, type, v, d, cut) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m); fl.type = 'lowpass'; fl.frequency.value = cut; env(g, t, v, 0.005, d); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05); };
+    const lead = (t, m, d) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m); l.frequency.value = 6; lg.gain.value = hz(m) * 0.008; l.connect(lg); lg.connect(o.frequency); env(g, t, 0.11, 0.02, d); o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05);
+      const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = hz(m + 12); env(g2, t, 0.025, 0.005, 0.25); o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t + 0.3); };
+    // Original upbeat indie loop in D major: D A Bm G, eighth-note grid.
+    const chords = [[62,66,69],[61,64,69],[59,62,66],[59,62,67],[62,66,69],[61,64,69],[59,62,66],[59,62,67]];
+    const roots = [38,45,47,43,38,45,47,43];
+    const arp = [0,1,2,1,0,2,1,2];
+    const mel = [[78,0,76,78,0,81,78,0],[76,0,73,76,0,0,69,0],[74,0,74,76,78,0,76,74],[71,0,0,74,0,76,0,0],
+                 [78,0,76,78,0,81,83,0],[81,0,78,76,0,73,0,0],[74,76,78,0,81,0,78,0],[79,0,78,0,76,0,74,0]];
+    const step = 60 / 122 / 2;
+    let n = 0, next = ac.currentTime + 0.03;
+    const tick = () => {
+      while (next < ac.currentTime + 0.25) {
+        const i = n % 128, bar = Math.floor(i / 8) % 8, e = i % 8, loop2 = i >= 64;
+        if (e === 0 || e === 4 || e === 7) kick(next);
+        if (e === 2 || e === 6) snare(next);
+        hit(next, 'highpass', 8000, e % 2 ? 0.06 : 0.1, e % 2 ? 0.03 : 0.06);
+        note(next, roots[bar] + (e === 3 || e === 7 ? 12 : 0), 'square', 0.07, step * 0.8, 600);
+        note(next, chords[bar][arp[e]] + (e >= 4 ? 12 : 0), 'triangle', 0.07, 0.18, 3000);
+        if (e === 0) chords[bar].forEach((m) => note(next, m, 'sawtooth', 0.018, step * 7, 1200));
+        const m = mel[bar][e]; if (loop2 || bar < 4 ? m : 0) lead(next, m, step * 1.6);
+        n++; next += step;
+      }
+    };
+    tick();
+    this._mus = { id: setInterval(tick, 50), master: master };
+  }
+  stopMusic() {
+    if (!this._mus) return;
+    clearInterval(this._mus.id);
+    try { const ac = this.audio(); this._mus.master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3); } catch (e) {}
+    this._mus = null;
+  }
+  componentWillUnmount() { this.stopMusic(); }
+  sfx(name) {
+    if (this.isMuted()) return;
+    const ac = this.audio(); if (!ac) return;
+    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+    const t = ac.currentTime + 0.02;
+    if (name === 'ding') { this.tone(ac, t, 880, 0, 0.18, 'sine', 0.25); this.tone(ac, t + 0.1, 1320, 0, 0.35, 'sine', 0.22); }
+    else if (name === 'buzz') { this.tone(ac, t, 220, 110, 0.35, 'square', 0.08); }
+    else if (name === 'cluck') { [0, 0.14, 0.32].forEach((d, i) => this.tone(ac, t + d, 900 - i * 120, 380, 0.12 + i * 0.06, 'triangle', 0.2)); }
+    else if (name === 'fanfare') { [523, 659, 784, 1046].forEach((f, i) => this.tone(ac, t + i * 0.12, f, 0, i === 3 ? 0.6 : 0.16, 'triangle', 0.2)); }
+    else if (name === 'stamp') { this.tone(ac, t, 120, 50, 0.25, 'sine', 0.5); this.noise(ac, t, 0.12, 0.4, 1800, 400); }
+    else if (name === 'swoosh') { this.noise(ac, t, 1.2, 0.35, 300, 3000); }
+    else if (name === 'pop') { for (let i = 0; i < 14; i++) this.noise(ac, t + Math.random() * 0.6, 0.05, 0.25, 2000 + Math.random() * 3000, 0); this.tone(ac, t, 523, 0, 0.2, 'triangle', 0.12); this.tone(ac, t + 0.1, 784, 0, 0.4, 'triangle', 0.12); }
+  }
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'intro', i: 0, score: 0, name: '', nameErr: false, board: [], myTs: 0 };
+  }
+  componentDidMount() {
+    try {
+      const b = JSON.parse(window.localStorage.getItem('ruthQuizBoard') || '[]');
+      if (Array.isArray(b) && !window.Shared.enabled) this.setState({ board: b.filter((x) => x && typeof x.name === 'string').slice(0, 200) });
+    } catch (e) {}
+    window.Shared.list('leaderboard', 'select=name,score,created_at&order=score.desc,created_at.asc&limit=500').then((rows) => {
+      if (rows) this.setState({ board: rows.map((r) => ({ name: String(r.name), score: Number(r.score) || 0, ts: Date.parse(r.created_at) || 0 })).concat((this.state.board || []).filter((x) => x.ts === this.state.myTs && this.state.myTs)) });
+    });
+  }
+  verdict(score, n) {
+    const r = score / n;
+    if (r === 1) return 'Ride or die';
+    if (r >= 0.8) return 'Certified bestie';
+    if (r >= 0.7) return 'Friend';
+    if (r >= 0.5) return 'Suspicious acquaintance';
+    if (r >= 0.3) return 'Foe in disguise';
+    return 'Total stranger';
+  }
+  questions() {
+    // "answer" is the index of the right option (options are shuffled for each attempt).
+    return [
+      { q: 'On a free weekend, would Ruth rather…', options: ['Stay at home, bed rot and watch movies', 'Go to the gym', 'Work on her goals', 'Throw a birthday party'], answer: 0 },
+      { q: 'There is a plate of Oha soup in front of Ruth. Which swallow is she eating it with?', options: ['Amala', 'Semo', 'Eba', 'Fufu'], answer: 2 },
+      { q: 'There is a cold chocolate milkshake in front of Ruth. Which statement is most accurate?', options: ['She shouldn’t take it, but she’ll gulp it down to the last drop', 'She’ll ignore it and say no because of allergies', 'She’ll take a small sip and leave the rest', 'She’ll pour it into a cup of hot tea'], answer: 0 },
+      { q: 'Which line is most likely to come out of Ruth’s mouth? “As a guy, why are you ___?”', options: ['Shorter than me', 'Without a car', 'Fair', 'Using an Android'], answer: 2 },
+      { q: 'What is Ruth’s favourite genre of entertainment (movies, books and so on)?', options: ['Crime', 'Fantasy and mythical', 'Horror', 'Documentary'], answer: 1 },
+      { q: 'Ruth just won the lottery. What is she doing first?', options: ['Ordering nkwobi, cold pami and other delicious food', 'Crying her eyes out because she’s overwhelmed', 'Quietly planning a solo getaway before telling anyone', 'Putting half in savings and buying a ridiculous treat'], answer: 0 },
+      { q: 'What are Ruth’s priorities, from highest to lowest?', options: ['Good food > Good sleep > Staying in with a good book > A day out', 'Good sleep > Good food > A day out > Staying in with a good book', 'Staying in with a good book > Good food > Good sleep > A day out', 'Good food > A day out > Good sleep > Staying in with a good book'], answer: 0 },
+      { q: 'Which area is Ruth currently building her career in?', options: ['Community pharmacy', 'Hospital pharmacy', 'Healthcare marketing', 'Clinical research'], answer: 2 },
+      { q: 'What is Ruth’s favourite food?', options: ['Beans', 'Rice', 'Oats', 'Yam'], answer: 0 },
+      { q: 'What are Ruth’s favourite colours?', options: ['Brown and blue', 'Red and gold', 'Pink and purple', 'Black and green'], answer: 0 }
+    ];
+  }
+  shuffled(n) {
+    const a = [];
+    for (let k = 0; k < n; k++) a.push(k);
+    for (let k = n - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); const t = a[k]; a[k] = a[j]; a[j] = t; }
+    return a;
+  }
+  pickOne(list, slot) {
+    // Never repeat any of the last few lines shown in this slot.
+    const key = slot || 'note';
+    this._recent = this._recent || {};
+    const recent = this._recent[key] || [];
+    let pool = list.filter((x) => recent.indexOf(x) < 0);
+    if (!pool.length) pool = list.filter((x) => x !== recent[recent.length - 1]);
+    if (!pool.length) pool = list;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    this._recent[key] = recent.concat([pick]).slice(-3);
+    return pick;
+  }
+  note(right, streak, prevStreak) {
+    // streak > 0: answers right in a row; streak < 0: answers wrong in a row.
+    if (right) {
+      if (prevStreak <= -2) return this.pickOne(['Oh, so you DO know her! Welcome back.', 'A comeback! The chicken is getting nervous.', 'Finally! We were about to call security.', 'Look who woke up! Welcome back.']);
+      if (streak >= 4) return this.pickOne(['Are you Ruth’s twin? Be honest.', 'At this point you should be giving the birthday speech.', 'Certified bestie behaviour. Don’t stop now.', 'Ruth should honestly be worried about how well you know her.', 'You’re on fire! Someone get this person a plate of nkwobi.', 'Are you sure you’re not secretly Ruth?', 'Unstoppable. The chicken has left the building.']);
+      if (streak === 3) return this.pickOne(['Three in a row! Are you reading her diary?', 'Hat trick! Ruth would be proud.', 'Three for three. Okay, VIP section for you.', 'Hat trick! Did Ruth pay you to say that?', 'Three straight! Front row seat at the party is yours.']);
+      if (streak === 2) return this.pickOne(['Two in a row. Okay, I see you.', 'Back to back! You’re warming up.', 'Again?! Somebody actually listens when she talks.', 'Double trouble! Keep it coming.', 'Two for two. The chicken is sweating.']);
+      return this.pickOne(['Look at you! Ruth would be proud.', 'Correct! You’ve clearly been paying attention.', 'Yes! Somebody’s a real friend.', 'Okay, you’re not a stranger after all.', 'Nailed it. Ruth approves this message.']);
+    }
+    if (prevStreak >= 3) return this.pickOne(['And just like that, the streak is gone.', 'You were doing so well! What happened?', 'Pride comes before a fall, my friend.', 'Ouch! Streak over, but your dignity survives. Barely.']);
+    if (streak <= -4) return this.pickOne(['Do you even know Ruth? Asking for a friend.', 'The chicken is getting its costume ready for you.', 'Ruth is adding your name to her “we need to talk” list.', 'Have you tried actually listening when she talks?', 'At this point, the chicken knows Ruth better than you.', 'Ehn ehn! This is getting embarrassing.', 'Are you even on the guest list?']);
+    if (streak === -3) return this.pickOne(['Three wrong in a row. The chicken has entered the chat.', 'Did someone drag you to this party?', 'Ruth is watching. And she is not impressed.', 'Three wrong? Somebody call your bestie for help.', 'Oya, wake up! Three misses in a row.']);
+    if (streak === -2) return this.pickOne(['Two wrong in a row? Hmm.', 'Are you sure you’ve met Ruth?', 'Okay, focus. You can still save this.', 'Two misses. Ruth is squinting at you.', 'Hmm. Did you skip the group chat?']);
+    return this.pickOne(['Hmm, close… but no.', 'Oops! A small slip. We’ll allow it.', 'Wrong, but we still like you. For now.', 'Nope! But nice try, really.', 'Hmm… Ruth is raising one eyebrow.']);
+  }
+  resultNote(score, n, pass) {
+    if (score === n) return this.pickOne(['A perfect score! You might know Ruth better than Ruth does.', 'Flawless. Ruth owes you a plate of nkwobi.']);
+    if (score >= pass + 2) return this.pickOne(['You clearly pay attention. The doors are open, come on in.', 'Top-tier friend energy. Come on in.']);
+    if (score >= pass) return this.pickOne(['Just made it! The doors are open… barely. Come on in.', 'A pass is a pass. We won’t tell Ruth how close it was.']);
+    if (score >= pass - 2) return this.pickOne(['So close! The chicken is disappointed, but only a little. Try again, or walk in anyway.', 'Almost there! One more go, or walk in and pretend this never happened.']);
+    return this.pickOne(['The chicken is deeply disappointed in you. Try again, or walk in anyway and live with the shame.', 'Wow. Ruth will be hearing about this. Redo the quiz, or walk in anyway with your head down.']);
+  }
+  fresh() {
+    return { screen: 'question', nameErr: false, ticket: false, i: 0, score: 0, streak: 0, picked: null, fb: null, endNote: '', orders: this.questions().map((q) => this.shuffled(q.options.length)) };
+  }
+  renderVals() {
+    const qs = this.questions();
+    const n = qs.length;
+    const pass = this.props.passMark ?? 7;
+    const s = this.state;
+    const qi = Math.min(s.i, n - 1);
+    const cur = qs[qi];
+    const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const sorted = (s.board || []).slice().sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
+    const myRank = Math.max(0, sorted.findIndex((r) => r.ts === s.myTs));
+    const answered = s.picked !== null && s.picked !== undefined;
+    const order = s.orders ? s.orders[qi] : cur.options.map((_, k) => k);
+    const fb = s.fb || { right: false, msg: '' };
+    return {
+      toggleSound: () => this.toggleSound(),
+      soundOn: !this.isMuted(),
+      soundOff: this.isMuted(),
+      soundLabel: this.isMuted() ? 'Turn sound on' : 'Turn sound off',
+      isIntro: s.screen === 'intro',
+      isQuestion: s.screen === 'question',
+      isPass: s.screen === 'done' && s.score >= pass,
+      isFail: s.screen === 'done' && s.score < pass,
+      totalLabel: n + ' questions',
+      passLabel: 'Pass mark: ' + pass + ' right',
+      progressLabel: 'Question ' + (s.i + 1) + ' of ' + n + '  ·  Score: ' + s.score,
+      dots: qs.map((_, k) => ({ bg: k < s.i ? '#4A2C1A' : (k === s.i ? '#D9A62E' : '#FFFFFF') })),
+      qText: cur.q,
+      answered: answered,
+      options: order.map((k, pos) => {
+        const isRight = k === cur.answer;
+        const isPicked = answered && k === s.picked;
+        return {
+          text: cur.options[k], letter: letters[pos],
+          bg: answered && isRight ? '#4A2C1A' : '#F6EBD9',
+          fg: answered && isRight ? '#F6EBD9' : '#4A2C1A',
+          op: !answered || isRight || isPicked ? '1' : '0.5',
+          deco: isPicked && !isRight ? 'line-through' : 'none',
+          pick: () => {
+            if (this.state.picked !== null && this.state.picked !== undefined) return;
+            const prev = this.state.streak || 0;
+            const right = k === cur.answer;
+            const streak = right ? (prev > 0 ? prev + 1 : 1) : (prev < 0 ? prev - 1 : -1);
+            this.sfx(right ? 'ding' : (streak <= -2 ? 'cluck' : 'buzz'));
+            this.setState({ picked: k, streak, score: this.state.score + (right ? 1 : 0), fb: { right, msg: this.note(right, streak, prev), title: right ? this.pickOne(['Correct!', 'Yesss!', 'Nailed it!', 'Bingo!', 'Spot on!'], 'titleRight') : this.pickOne(['Nope!', 'Wrong!', 'Oops!', 'Eiii, no!', 'Not quite!'], 'titleWrong') } });
+          }
+        };
+      }),
+      fbTitle: fb.title || (fb.right ? 'Correct!' : 'Nope!'),
+      fbMsg: fb.msg,
+      fbBg: fb.right ? '#D9A62E' : '#FFFFFF',
+      fbFg: fb.right ? '#2B170C' : '#4A2C1A',
+      showRight: answered && !fb.right,
+      rightText: cur.options[cur.answer],
+      nextLabel: s.i + 1 >= n ? 'See my results' : 'Next question',
+      next: () => {
+        const nxt = this.state.i + 1;
+        if (nxt >= n) {
+          const ts = Date.now();
+          const board = this.state.board.concat([{ name: this.state.name.trim().slice(0, 24), score: this.state.score, ts: ts }]);
+          try { window.localStorage.setItem('ruthQuizBoard', JSON.stringify(board.slice(-200))); } catch (e) {}
+          window.Shared.insert('leaderboard', { name: this.state.name.trim().slice(0, 24), score: this.state.score });
+          this.sfx(this.state.score >= pass ? 'fanfare' : 'cluck');
+          this.setState({ screen: 'done', picked: null, fb: null, board: board, myTs: ts, endNote: this.resultNote(this.state.score, n, pass) });
+        }
+        else this.setState({ i: nxt, picked: null, fb: null });
+      },
+      resultNote: s.endNote,
+      noTicket: !s.ticket,
+      hasTicket: !!s.ticket,
+      claim: () => { this.sfx('fanfare'); setTimeout(() => this.sfx('stamp'), 800); this.setState({ ticket: true }); },
+      ticketScore: s.score + '/' + n,
+      confetti: [0,1,2,3,4,5,6,7,8,9,10,11,12,13].map((k) => ({ left: (k * 41 + 5) % 100, w: 8 + (k % 3) * 4, bg: ['#D9A62E', '#4A2C1A', '#B23A2A', '#E2B647'][k % 4], dur: 2.6 + (k % 4) * 0.5, delay: (k % 6) * 0.35 })),
+      scoreLabel: 'You got ' + s.score + ' out of ' + n + ' right.',
+      start: () => { this._wantMusic = true; this.startMusic(); if (!this.state.name.trim()) { this.setState({ nameErr: true }); return; } this.setState(this.fresh()); },
+      name: s.name,
+      nameErr: !!s.nameErr,
+      onName: (e) => { this._wantMusic = true; this.startMusic(); this.setState({ name: e.target.value, nameErr: false }); },
+      cardMax: s.screen === 'intro' ? '1040px' : '760px',
+      boardEmpty: sorted.length === 0,
+      board: sorted.slice(0, 8).map((r, k) => ({ rank: k + 1, name: r.name, score: r.score + '/' + n, verdict: this.verdict(r.score, n),
+        medal: ['#D9A62E', '#EADBC2', '#C98B5A'][k] || '#FFFFFF', medalFg: '#2B170C' })),
+      rankLabel: 'You’re #' + (myRank + 1) + ' of ' + sorted.length + ' on the board · ' + this.verdict(s.score, n),
+      restart: () => this.setState(this.fresh())
+    };
+  }
+}
+
+bootDC(Component, document.getElementById('tpl'), document.getElementById('app'), {"passMark": 7});
+</script>
+</body>
+</html>
