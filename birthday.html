@@ -310,7 +310,7 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 <div style="font-size: 15px; color: #7A4A2A; font-weight: 600">{{g.sub}}</div>
 <div style="font-size: 16px; flex: 1">{{g.line}}</div>
 <sc-if value="{{g.hasUrl}}" hint-placeholder-val="{{ true }}">
-<a href="{{g.url}}" target="_blank" rel="noopener noreferrer" style="align-self: flex-start; margin-top: 8px; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 2px solid #D9A62E">Look it up ↗</a>
+<a href="{{g.url}}" target="_blank" rel="noopener noreferrer" style="align-self: flex-start; margin-top: 8px; font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 2px solid #D9A62E">{{g.linkLabel}}</a>
 </sc-if>
 </div>
 </div>
@@ -368,11 +368,11 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px">
 <sc-for list="{{wishes}}" as="w" hint-placeholder-count="0">
 <div style="background: {{w.bg}}; border: 2px solid #4A2C1A; border-radius: 8px; padding: 22px; transform: rotate({{w.rot}}deg); box-shadow: 5px 5px 0 #4A2C1A; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Bagel Fat One', sans-serif; font-size: 22px; line-height: 1.1; border-bottom: 2px solid #4A2C1A; padding-bottom: 8px">💌 From {{w.name}}</div>
 <div style="font-size: 18px; font-weight: 500; white-space: pre-wrap">{{w.text}}</div>
 <sc-if value="{{w.hasMem}}" hint-placeholder-val="{{ false }}">
 <div style="border-top: 2px dashed #4A2C1A; padding-top: 10px"><div style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase">Favourite memory 💭</div><div style="font-size: 16px; white-space: pre-wrap">{{w.mem}}</div></div>
 </sc-if>
-<div style="font-weight: 700; text-align: right">— {{w.name}}</div>
 </div>
 </sc-for>
 </div>
@@ -444,36 +444,54 @@ class Component extends DCLogic {
     if (this.isMuted() || this._mus) return;
     const ac = this.audio(); if (!ac) return;
     try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
-    const master = ac.createGain(); master.gain.setValueAtTime(0.6, ac.currentTime); master.gain.linearRampToValueAtTime(1, ac.currentTime + 0.4);
-    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
+    // Dark indie theme in B minor (Bm, G, D, A): starts moody, builds to a big sweeping peak, then settles and loops.
+    const step = 60 / 104 / 2, T0 = ac.currentTime;
+    const master = ac.createGain(); master.gain.setValueAtTime(0.75, T0); master.gain.linearRampToValueAtTime(1, T0 + 0.5);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
     master.connect(comp); comp.connect(ac.destination);
+    const ir = ac.createBuffer(2, Math.floor(ac.sampleRate * 3), ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.8); }
+    const verb = ac.createConvolver(); verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.34; verb.connect(wet); wet.connect(master);
+    const bus = ac.createGain(); bus.connect(master); bus.connect(verb);
+    const dry = ac.createGain(); dry.connect(master);
+    const dly = ac.createDelay(2), fb = ac.createGain(), dOut = ac.createGain(); dly.delayTime.value = step * 3; fb.gain.value = 0.34; dOut.gain.value = 0.3;
+    dly.connect(fb); fb.connect(dly); dly.connect(dOut); dOut.connect(bus);
+    const swell = ac.createBiquadFilter(); swell.type = 'lowpass'; swell.Q.value = 0.8; swell.frequency.value = 1400; swell.connect(bus);
     const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const noiseBuf = (() => { const l = Math.floor(ac.sampleRate * 0.3), b = ac.createBuffer(1, l, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1; return b; })();
+    const nb = (() => { const l = Math.floor(ac.sampleRate * 1.2), b = ac.createBuffer(1, l, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < l; i++) d[i] = Math.random() * 2 - 1; return b; })();
     const env = (g, t, v, a, d) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
-    const kick = (t) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18); env(g, t, 0.55, 0.003, 0.25); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3); };
-    const hit = (t, type, f, v, d) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f; env(g, t, v, 0.002, d); s.connect(fl); fl.connect(g); g.connect(master); s.start(t); s.stop(t + d + 0.02); };
-    const snare = (t) => { hit(t, 'bandpass', 1900, 0.3, 0.14); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 190; env(g, t, 0.12, 0.002, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1); };
-    const note = (t, m, type, v, d, cut) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m); fl.type = 'lowpass'; fl.frequency.value = cut; env(g, t, v, 0.005, d); o.connect(fl); fl.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05); };
-    const lead = (t, m, d) => { const o = ac.createOscillator(), g = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m); l.frequency.value = 6; lg.gain.value = hz(m) * 0.008; l.connect(lg); lg.connect(o.frequency); env(g, t, 0.11, 0.02, d); o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05);
-      const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'triangle'; o2.frequency.value = hz(m + 12); env(g2, t, 0.025, 0.005, 0.25); o2.connect(g2); g2.connect(master); o2.start(t); o2.stop(t + 0.3); };
-    // Original upbeat indie loop in D major: D A Bm G, eighth-note grid.
-    const chords = [[62,66,69],[61,64,69],[59,62,66],[59,62,67],[62,66,69],[61,64,69],[59,62,66],[59,62,67]];
-    const roots = [38,45,47,43,38,45,47,43];
-    const arp = [0,1,2,1,0,2,1,2];
-    const mel = [[78,0,76,78,0,81,78,0],[76,0,73,76,0,0,69,0],[74,0,74,76,78,0,76,74],[71,0,0,74,0,76,0,0],
-                 [78,0,76,78,0,81,83,0],[81,0,78,76,0,73,0,0],[74,76,78,0,81,0,78,0],[79,0,78,0,76,0,74,0]];
-    const step = 60 / 122 / 2;
-    let n = 0, next = ac.currentTime + 0.03;
+    const kick = (t, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.22); env(g, t, v, 0.003, 0.32); o.connect(g); g.connect(dry); o.start(t); o.stop(t + 0.4); };
+    const nz = (t, type, f, v, d, out) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; fl.type = type; fl.frequency.value = f; env(g, t, v, 0.002, d); s.connect(fl); fl.connect(g); g.connect(out || bus); s.start(t); s.stop(t + d + 0.05); };
+    const snare = (t, v) => { nz(t, 'bandpass', 1700, v, 0.22); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 180; env(g, t, v * 0.45, 0.002, 0.1); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.15); };
+    const hat = (t, v) => nz(t, 'highpass', 7500, v, 0.05, dry);
+    const tom = (t, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.2); env(g, t, v, 0.003, 0.24); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.3); };
+    const crash = (t) => nz(t, 'highpass', 4500, 0.16, 2.2);
+    const riser = (t, d) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; s.loop = true; fl.type = 'bandpass'; fl.Q.value = 1.2; fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(7000, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + d); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.05); s.connect(fl); fl.connect(g); g.connect(bus); s.start(t); s.stop(t + d + 0.1); };
+    const pad = (t, notes, d, v) => notes.forEach((m) => [-8, 8].forEach((dt) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = dt; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.7); g.gain.setValueAtTime(v, t + d - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.9); o.connect(g); g.connect(swell); o.start(t); o.stop(t + d + 1); }));
+    const pluck = (t, m, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = hz(m); env(g, t, v, 0.004, 0.45); o.connect(g); g.connect(bus); g.connect(dly); o.start(t); o.stop(t + 0.5); };
+    const bass = (t, m, d, v) => { const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(m); fl.type = 'lowpass'; fl.frequency.value = 420; env(g, t, v, 0.01, d); o.connect(fl); fl.connect(g); g.connect(dry); o.start(t); o.stop(t + d + 0.05); };
+    const lead = (t, m, d, v) => { const o = ac.createOscillator(), l = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = hz(m); l.frequency.value = 5.5; lg.gain.value = hz(m) * 0.007; l.connect(lg); lg.connect(o.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(bus); g.connect(dly); o.start(t); l.start(t); o.stop(t + d + 0.05); l.stop(t + d + 0.05); };
+    const chords = [[59, 62, 66], [55, 59, 62], [57, 62, 66], [57, 61, 64]];
+    const roots = [35, 31, 38, 33];
+    const arp = [0, 1, 2, 3, 2, 1, 2, 3];
+    const mel = [[78, 0, 0, 76, 0, 0, 74, 0], [74, 0, 0, 0, 71, 0, 74, 0], [78, 0, 0, 81, 0, 0, 78, 76], [76, 0, 0, 0, 73, 0, 0, 0]];
+    const inten = Array.from({ length: 32 }, (_, b) => b < 8 ? 0.5 + b * 0.02 : b < 16 ? 0.66 + (b - 8) * 0.04 : b < 24 ? 1 : b < 28 ? 0.92 : 0.8 - (b - 28) * 0.08);
+    let n = 0, next = T0 + 0.03;
     const tick = () => {
-      while (next < ac.currentTime + 0.25) {
-        const i = n % 128, bar = Math.floor(i / 8) % 8, e = i % 8, loop2 = i >= 64;
-        if (e === 0 || e === 4 || e === 7) kick(next);
-        if (e === 2 || e === 6) snare(next);
-        hit(next, 'highpass', 8000, e % 2 ? 0.06 : 0.1, e % 2 ? 0.03 : 0.06);
-        note(next, roots[bar] + (e === 3 || e === 7 ? 12 : 0), 'square', 0.07, step * 0.8, 600);
-        note(next, chords[bar][arp[e]] + (e >= 4 ? 12 : 0), 'triangle', 0.07, 0.18, 3000);
-        if (e === 0) chords[bar].forEach((m) => note(next, m, 'sawtooth', 0.018, step * 7, 1200));
-        const m = mel[bar][e]; if (loop2 || bar < 4 ? m : 0) lead(next, m, step * 1.6);
+      while (next < ac.currentTime + 0.3) {
+        const i = n % 256, bar = Math.floor(i / 8), e = i % 8, ci = Math.floor(bar / 2) % 4, I = inten[bar];
+        const sec = bar < 8 ? 0 : bar < 16 ? 1 : bar < 28 ? 2 : 3;
+        const ch = chords[ci];
+        if (e === 0) { pad(next, ch, step * 8, 0.014 + 0.02 * I); swell.frequency.setTargetAtTime(500 + 4800 * I * I, next, 0.7); }
+        const a = arp[e]; pluck(next, a === 3 ? ch[0] + 12 : ch[a] + (e >= 4 ? 12 : 0), 0.055 + 0.03 * I);
+        if (sec === 0 || sec === 3) { if (e === 0) kick(next, 0.45); if (e === 4) nz(next, 'bandpass', 2600, 0.07, 0.06); }
+        if (sec === 1) { if (e === 0 || e === 5) kick(next, 0.5); if (e === 4) snare(next, 0.2); hat(next, e % 2 ? 0.025 : 0.045); }
+        if (sec === 2) { if (e === 0 || e === 3 || e === 5) kick(next, 0.6); if (e === 4) snare(next, 0.32); hat(next, e % 2 ? 0.04 : 0.07); if (e % 2) tom(next, 0.16); }
+        if (sec >= 1 && sec <= 2 && (e === 0 || e === 3 || e === 6)) bass(next, roots[ci], step * (e === 6 ? 2 : 3), sec === 2 ? 0.17 : 0.13);
+        if (sec === 3 && e === 0) bass(next, roots[ci], step * 8, 0.1);
+        if ((bar === 16 || bar === 24 || bar === 0) && e === 0) crash(next);
+        if ((bar === 14 || bar === 22) && e === 0) riser(next, step * 16);
+        if (sec === 2 || (sec === 1 && bar >= 12)) { const m = mel[ci][e]; if (m) lead(next, m + (sec === 2 && bar >= 20 ? 12 : 0), step * 2.6, sec === 2 ? 0.1 : 0.07); }
         n++; next += step;
       }
     };
@@ -650,7 +668,8 @@ isVideo: v, src: v ? M[k + '_mp4'] : M[k], poster: v ? M[k] : '', thumb: M[k] };
     const rowB = mk(['p56', 't_beach', 'p69', 'p62', 't_sickle', 'p59', 't_gym', 'p63']);
 
     const gq = (q) => 'https://www.google.com/search?q=' + encodeURIComponent(q);
-    const giftCats = { books: { label: 'Books', bg: '#E8C27A' }, exp: { label: 'Experiences', bg: '#F6EBD9' }, home: { label: 'Home', bg: '#D9A62E' }, shop: { label: 'Shopping', bg: '#EAD7BB' } };
+    const giftCats = { books: { label: 'Books', bg: '#E8C27A' }, exp: { label: 'Experiences', bg: '#F6EBD9' }, home: { label: 'Home & gadgets', bg: '#D9A62E' }, shop: { label: 'Shopping', bg: '#EAD7BB' }, skin: { label: 'Skincare', bg: '#F1DCC4' } };
+    const jm = (q) => 'https://www.jumia.com.ng/catalog/?q=' + encodeURIComponent(q);
     const G = [
       ['books', '📘', 'Influence', 'Robert Cialdini', 'The classic on why people say yes. For work, obviously… and for convincing you to get me the next item.', gq('Influence The Psychology of Persuasion Cialdini book')],
       ['books', '🧪', 'Alchemy', 'Rory Sutherland', 'Why the "illogical" idea so often wins. My kind of marketing magic.', gq('Alchemy Rory Sutherland book')],
@@ -659,26 +678,42 @@ isVideo: v, src: v ? M[k + '_mp4'] : M[k], poster: v ? M[k] : '', thumb: M[k] };
       ['books', '🧠', 'Thinking, Fast and Slow', 'Daniel Kahneman', 'The deep one on how we really make decisions. Heavy book, heavier brain.', gq('Thinking Fast and Slow Kahneman book')],
       ['books', '🪝', 'Hooked', 'Nir Eyal', 'How products build habits. Very useful for a certain startup 👀', gq('Hooked Nir Eyal book')],
       ['books', '🙃', 'Predictably Irrational', 'Dan Ariely', 'Proof that none of us are as logical as we think.', gq('Predictably Irrational Dan Ariely book')],
+      ['books', '✝️', 'Mere Christianity', 'C.S. Lewis', 'The classic case for faith, from the man who gave us Narnia.', gq('Mere Christianity C.S. Lewis book')],
+      ['books', '😈', 'The Screwtape Letters', 'C.S. Lewis', "A demon's letters to his nephew. Funny, sharp, and a little too convicting.", gq('The Screwtape Letters C.S. Lewis book')],
+      ['books', '🔥', 'The Holiness of God', 'R.C. Sproul', 'To sit with how big and holy God really is. A deep one.', gq('The Holiness of God R.C. Sproul book')],
+      ['books', '📖', 'Chosen by God', 'R.C. Sproul', "Sproul on grace and God's sovereignty. Long Sunday afternoon reading.", gq('Chosen by God R.C. Sproul book')],
+      ['books', '💍', 'The Meaning of Marriage', 'Timothy & Kathy Keller', "Preparing early. Not saying anything… just reading 👀", gq('The Meaning of Marriage Timothy Keller book')],
+      ['books', '💞', 'Sacred Marriage', 'Gary Thomas', 'What if marriage is meant to make us holy, not just happy? Taking notes, God willing.', gq('Sacred Marriage Gary Thomas book')],
       ['exp', '🚡', 'Obudu Mountain Resort', 'Cross River', 'Cable car above the clouds. I want cold-weather pictures, abeg.', gq('Obudu Mountain Resort')],
       ['exp', '🏝️', 'La Campagne Tropicana', 'Ibeju-Lekki, Lagos', 'Beach, huts, culture and food. Lagos, but make it soft life.', gq('La Campagne Tropicana Beach Resort')],
       ['exp', '♨️', 'Ikogosi Warm Springs', 'Ekiti', 'Where a warm spring and a cold spring meet. Nature is showing off.', gq('Ikogosi Warm Springs resort')],
       ['exp', '🐘', 'Yankari Game Reserve', 'Bauchi', 'Elephants, safari drives and the Wikki warm spring. Nat Geo who?', gq('Yankari Game Reserve')],
       ['exp', '💦', 'Erin-Ijesha Waterfalls', 'Osun', 'A waterfall with seven levels. I will reach level two and take pictures.', gq('Erin Ijesha Waterfalls')],
-      ['exp', '🎭', 'Calabar Carnival', 'Cross River · December', "Africa's biggest street party. I'm already stretching.", gq('Calabar Carnival')],
+      ['exp', '🍜', 'A food date', 'Abula at Yakoyo, Chinese, buffet, Korean…', "I don't discriminate. Feed me and you're my favourite person.", ''],
+      ['exp', '🏖️', 'Beach sleepover', 'Overnight by the ocean', 'Waves, bonfire, stars and gisting till 3am. Count me in.', ''],
       ['exp', '🎤', 'Concert tickets', 'Any good concert', "I will scream every lyric, even the ones I don't know.", ''],
       ['home', '🍗', 'Air fryer', 'Little chef era, upgraded', 'Crispy wings with no oil wahala. Chef Ruth is levelling up.', ''],
       ['home', '🍲', 'Microwave', 'Big girl essentials', 'For reheating jollof like a proper adult.', ''],
-      ['home', '💻', 'A workstation', 'Desk and comfy chair, God willing', 'The startup is going hard in 2027. It needs an office corner.', ''],
+      ['home', '🪑', 'Ergonomic office chair', 'To set up my workstation', 'My back has been carrying the startup. It deserves lumbar support.', ''],
+      ['home', '🖥️', 'Work desk', 'Study and work table for my workstation', 'A proper desk for my laptop, books and big 2027 ideas, God willing.', ''],
+      ['home', '🔊', 'Portable speaker', 'For the dancing (see exhibit 16)', 'Every room becomes a dance floor. Neighbours, sorry in advance.', ''],
+      ['home', '📱', 'E-reader', 'A Kindle or similar', 'So I can carry all these books everywhere without breaking my back.', ''],
       ['home', '🏠', 'Home appliances', 'For the big girl apartment', 'Big girl apartment, big girl appliances. Surprise me!', ''],
       ['shop', '👠', 'Brown heels', 'Brown, obviously', "You've seen the colour palette. You know the vibes.", ''],
-      ['shop', '👗', 'Gowns', 'Owambe, dinner, or just because', 'Every outing deserves a main-character gown.', ''],
       ['shop', '👚', 'Clothes', 'Wardrobe refresh', 'My wardrobe grew this year too. Help it grow some more.', ''],
       ['shop', '👟', 'Sneakers', 'Gym, outings, dancing', 'For the gym, the outings, and dancing a lot (see exhibit 16).', ''],
       ['shop', '🌸', 'Perfumes', 'Smell-good era', 'So I can smell like answered prayers.', ''],
-      ['shop', '🎟️', 'Shopping vouchers', 'Let me pick', "Can't decide? Let me choose. I'm very good at it.", '']
+      ['shop', '👜', 'Structured office bags', 'Corporate, clean, roomy', 'Big enough for laptop, lip gloss and life. Ask me for inspo!', ''],
+      ['shop', '👔', 'Corporate tops', 'Shirts and blouses for work', 'For slaying healthcare marketing, one meeting at a time. Ask me for inspo!', ''],
+      ['shop', '👖', 'Wide-leg high-waist trousers', 'The corporate girlie uniform', 'Long, flowy and boardroom-ready. Ask me for inspo!', ''],
+      ['shop', '⌚', 'A watch', 'Classy, everyday', 'So I can finally stop running on African time. Maybe.', ''],
+      ['shop', '💎', 'Jewellery set', 'Necklace, earrings, the works', 'The finishing touch for every corporate-girlie outfit.', ''],
+      ['skin', '🧴', 'Skincare set', "This glow ain't cheap ✨", 'Cleanser, serum, moisturiser, SPF… my face has needs, and they are expensive.', ''],
+      ['skin', '🧖🏾‍♀️', 'Body care goodies', 'Body butters, oils and scrubs', "Soft-life skin from head to toe. This glow ain't cheap!", ''],
+      ['skin', '☀️', 'Sunscreen stash', 'SPF, always', 'Melanin is magic, but sunscreen is still compulsory.', '']
     ];
-    const gifts = G.map((r, i) => ({ cat: r[0], emoji: r[1], title: r[2], sub: r[3], line: r[4], url: r[5], hasUrl: /^https:\/\//.test(r[5]), catLabel: giftCats[r[0]].label, tileBg: giftCats[r[0]].bg, wig: (2.4 + (i % 5) * 0.35).toFixed(2) }));
-    const giftKeys = ['all', 'books', 'exp', 'home', 'shop'];
+    const gifts = G.map((r, i) => ({ cat: r[0], emoji: r[1], title: r[2], sub: r[3], line: r[4], url: r[5], hasUrl: /^https:\/\//.test(r[5]), linkLabel: /jumia/.test(r[5]) ? 'Find it on Jumia ↗' : 'Look it up ↗', catLabel: giftCats[r[0]].label, tileBg: giftCats[r[0]].bg, wig: (2.4 + (i % 5) * 0.35).toFixed(2) }));
+    const giftKeys = ['all', 'books', 'exp', 'home', 'shop', 'skin'];
     const giftShown = s.giftCat === 'all' ? gifts : gifts.filter((g) => g.cat === s.giftCat);
     const bgs = ['#F6EBD9', '#D9A62E', '#FFFFFF'];
     const rots = [-2, 1.5, -1, 2.5];
