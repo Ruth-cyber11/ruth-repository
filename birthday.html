@@ -29,6 +29,7 @@ html{scroll-behavior:smooth}
 section{scroll-margin-top:84px}
 .navlink{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;color:#F6EBD9;font:600 16px 'Fredoka',sans-serif;text-decoration:none;white-space:nowrap}
 .navlink:hover,.navlink:focus-visible{background:#D9A62E;color:#2B170C}
+@media (max-width:700px){.mviewer{height:56vh !important}}
 @media (max-width:520px){.navlink{padding:0 10px;font-size:14px}}
 </style>
 </head>
@@ -244,9 +245,9 @@ section{scroll-margin-top:84px}
 
 <!-- DETAIL MODAL -->
 <sc-if value="{{hasOpen}}" hint-placeholder-val="{{ false }}">
-<div style="position: fixed; inset: 0; z-index: 40; background: rgba(43,23,12,.72); display: flex; align-items: center; justify-content: center; padding: 24px">
-<div role="dialog" aria-label="{{cur.title}}" style="width: 100%; max-width: 920px; max-height: 92vh; overflow-y: auto; background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 30px; box-shadow: 12px 12px 0 #D9A62E; display: flex; flex-wrap: wrap; animation: rise .4s ease-out forwards">
-<div style="flex: 1 1 340px; min-width: 0; background: {{viewerBg}}; color: {{cur.tileFg}}; display: flex; flex-direction: column; border-radius: 26px 0 0 26px; overflow: hidden">
+<div style="position: fixed; inset: 0; z-index: 60; background: rgba(43,23,12,.8); display: flex; align-items: center; justify-content: center; padding: 16px">
+<div role="dialog" aria-label="{{cur.title}}" style="width: 100%; max-width: 1280px; max-height: 96vh; overflow-y: auto; background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 30px; box-shadow: 12px 12px 0 #D9A62E; display: flex; flex-wrap: wrap; animation: rise .4s ease-out forwards">
+<div style="flex: 1.4 1 520px; min-width: 0; background: {{viewerBg}}; color: {{cur.tileFg}}; display: flex; flex-direction: column; border-radius: 26px 0 0 26px; overflow: hidden">
 <sc-if value="{{noMedia}}" hint-placeholder-val="{{ false }}">
 <div style="flex: 1; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center">
 <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{cur.icon}}"/></svg>
@@ -254,22 +255,22 @@ section{scroll-margin-top:84px}
 </div>
 </sc-if>
 <sc-if value="{{hasMedia}}" hint-placeholder-val="{{ false }}">
-<div style="position: relative; height: 440px; display: flex; align-items: center; justify-content: center; background: #2B170C">
+<div class="mviewer" style="position: relative; height: min(76vh, 780px); min-height: 320px; display: flex; align-items: center; justify-content: center; background: #2B170C">
 <span style="position: absolute; top: 12px; left: 12px; z-index: 2; background: rgba(43,23,12,.75); color: #F6EBD9; font-weight: 700; font-size: 14px; padding: 4px 12px; border-radius: 999px">{{mediaCounter}}</span>
 <sc-if value="{{multiMedia}}" hint-placeholder-val="{{ false }}">
 <button onClick="{{prevMedia}}" aria-label="Previous photo or video" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F6EBD9; background: rgba(43,23,12,.7); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EBD9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button onClick="{{nextMedia}}" aria-label="Next photo or video" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #F6EBD9; background: rgba(43,23,12,.7); cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F6EBD9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 </sc-if>
 <sc-if value="{{curIsVideo}}" hint-placeholder-val="{{ false }}">
-<video src="{{curMedia.src}}" poster="{{curMedia.poster}}" controls="{{ true }}" playsInline="{{ true }}" autoPlay="{{curAuto}}" preload="metadata" onPlay="{{vidPlay}}" onPause="{{vidStop}}" onEnded="{{vidStop}}" style="max-width: 100%; max-height: 440px; display: block"></video>
+<video src="{{curMedia.src}}" poster="{{curMedia.poster}}" controls="{{ true }}" playsInline="{{ true }}" autoPlay="{{curAuto}}" preload="metadata" onPlay="{{vidPlay}}" onPause="{{vidStop}}" onEnded="{{vidStop}}" style="max-width: 100%; max-height: 100%; display: block"></video>
 </sc-if>
 <sc-if value="{{curIsImg}}" hint-placeholder-val="{{ false }}">
-<img src="{{curMedia.src}}" alt="{{cur.title}}" style="max-width: 100%; max-height: 440px; object-fit: contain; display: block">
+<img src="{{curMedia.src}}" alt="{{cur.title}}" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block">
 </sc-if>
 </div>
 <div style="display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #4A2C1A">
 <sc-for list="{{thumbs}}" as="t" hint-placeholder-count="3">
-<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="flex: none; position: relative; width: 56px; height: 56px; padding: 0; border-radius: 10px; border: 3px solid {{t.ring}}; overflow: hidden; cursor: pointer; background: #2B170C">
+<button onClick="{{t.pick}}" aria-label="{{t.label}}" style="flex: none; position: relative; width: 68px; height: 68px; padding: 0; border-radius: 12px; border: 3px solid {{t.ring}}; overflow: hidden; cursor: pointer; background: #2B170C">
 <img src="{{t.thumb}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block">
 <sc-if value="{{t.isVideo}}" hint-placeholder-val="{{ false }}">
 <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(43,23,12,.7)"/><path d="M10 8l6 4-6 4z" fill="#F6EBD9"/></svg></span>
@@ -628,14 +629,13 @@ class Component extends DCLogic {
       { cat: 'soul', joke: "P.S. If you’re in Lagos and looking for a community like this, where you can grow in faith, find your purpose and be surrounded by genuinely good people, come check out Aletheia Lagos. I’d love to have you there.", media: ["v_areel", "v_group2", "v_al1", "v_al3", "v_al2", "v_intern", "v_al4"], reel: true, title: 'Joined Aletheia Lagos', teaser: 'My people: like-minded Christians growing on purpose.', note: 'This year I joined Aletheia Lagos, a community of like-minded Christians serving God, growing in purpose and spreading love. It’s been so much bliss and beauty from the day I walked in. I’ve grown so much in my spiritual journey, found people who pray with me and for me, and been reminded every week why community matters.' },
       { cat: 'soul', media: ["v_r_sickle", "p56", "p57", "v_sickle"], reel: true, joke: "Warriors for real. Those children had more energy than all of us combined, and I needed a long nap afterwards. Worth every minute.", title: 'Sickle Cell Advocate outreach', teaser: 'Their first ever outreach, and I was there.', note: 'I joined the Sickle Cell Advocate’s first ever outreach, where we reached so many sickle cell warriors and just showed them love. We also hold monthly webinars to keep raising awareness and supporting warriors and their families. Grateful to be part of what Joanna Ilemobayo is building. One of the peak experiences of my year.' },
       { cat: 'soul', media: ["v_r_books", "p52", "p53"], reel: true, joke: "Readers are leaders, and this year I took that personally. Next year? Even more books, and maybe I’ll actually take pictures.", title: 'Clearer mind, more books', teaser: 'Personal growth, but make it bookish.', note: 'I read books, and my thought process became so much clearer. Outliers made the photo shoot, but trust me, I read other books too. I just didn’t take pictures of them, lol. Spiritually, physically, career-wise and personally: I grew.' },
-      { cat: 'people', media: ["v_r_dhercie", "v_mercy", "p67"], reel: true, joke: "LUTH no be only hospital o. Na reunion centre too.", title: 'Bumped into Dhercie!', teaser: 'By chance, at LUTH, after so many years.', note: 'Meeting Dhercie Mels by chance at LUTH after so many years. What are the odds?!' },
+      { cat: 'people', media: ["v_r_dhercie", "v_mercy", "p67", "v_match1", "v_match2"], reel: true, joke: "LUTH no be only hospital o. Na reunion centre too. Dhercie, you be my plus-one for everything now. No escape o.", title: 'Bumped into Dhercie!', teaser: 'By chance, at LUTH, after so many years. Now we do everything together.', note: 'Meeting Dhercie Mels by chance at LUTH after so many years. What are the odds?! Since then we have had so much fun. We attended church together, watched football matches (and screamed like we were the ones playing), went to the market together, and we both grew so much as people. Some friendships just make you better, and this is one of them.' },
       { cat: 'people', media: ["v_r_grandma", "p77", "p76", "p78", "v_grandma"], reel: true, joke: "We dey fight, we dey settle, we dey eat. Na Nigerian grandma love language be that. P.S. Call your grandma today!", title: 'Grandma time', teaser: 'We fight. We fight. We fight. Still love her.', note: 'I saw my grandma a lot this year, way more than before. And even though we fight, we fight, we fight, I know she still loves me, and I love her so dearly.' },
       { cat: 'people', media: ["v_r_beach", "p66", "p65", "v_beach"], reel: true, joke: "The plan finally left the group chat. Make una clap for us, e no easy.", title: 'The beach trip finally happened', teaser: 'It actually left the group chat!', note: 'For my friend’s birthday we went to the beach, and the outing finally left the group chat. Such a beautiful experience.' },
       { cat: 'people', media: ["v_oreel", "p69", "p70", "p68", "p80", "p72", "p71", "v_pizza", "v_resto"], reel: true, joke: "Enjoyment minister, reporting for duty. My account dey vex, but my spirit dey happy.", title: 'Outings on outings', teaser: 'Food spots, visits, game nights, events.', note: 'We went out to eat, visited places, did game nights and went to so many events together. I’m just so grateful to my friends, and to God.' },
       { cat: 'vibes', media: ["v_dreel", "v_dance1", "v_dance2", "v_dance3"], reel: true, joke: "If music play for this side, my leg go answer am. No permission needed.", title: 'I danced. A lot.', teaser: 'Honestly, I was almost always dancing.', note: 'I danced a lot this year. Like, a LOT. I was almost always dancing, and I laughed so much with my friends.' },
       { cat: 'vibes', media: ["v_creel", "p60", "p61", "v_spag", "v_frice", "v_noodles", "v_penne", "v_crice", "v_jollof"], reel: true, joke: "Chef Ruth in the building. Cooking show? Abeg wait, e dey come.", title: 'Little chef era', teaser: 'So many recipes, so much good food.', note: 'I ate SO much good food this year. I tried different recipes, explored my options and became a little chef of my own making.' },
       { cat: 'vibes', media: ["v_r_gym", "p63", "p73", "v_gym", "p58", "v_g1", "v_g2", "v_g3", "v_g4", "v_g5"], reel: true, joke: "I went to gym small and now I’m calling myself fitfam. Abs loading… very slowly.", title: 'Gym, with my friends', teaser: 'Finally started the gym with my friends.', note: 'I’ve always wanted to go to the gym, and this year I finally started, with my friends. It was so exciting.' },
-      { cat: 'people', media: ["v_r_match", "v_match1", "v_match2"], reel: true, joke: "Dami, you be my plus-one for everything now. No escape o.", title: 'I met Dami', teaser: 'Church buddy, match buddy, market buddy, growth buddy.', note: 'We had so much fun this year. We attended church together, watched football matches (and screamed like we were the ones playing), went to the market together, and we both grew so much as people. Some friendships just make you better, and this is one of them.' }
     ];
   }
   renderVals() {
