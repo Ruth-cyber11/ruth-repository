@@ -25,6 +25,11 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 @keyframes burst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.3)}55%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1)}100%{opacity:0;transform:translate(calc(var(--dx) * 1.15),calc(var(--dy) + 260px)) rotate(calc(var(--rot) * 2)) scale(1)}}
 @keyframes marq{to{transform:translateX(-50%)}}
 .track{display:flex;gap:22px;width:max-content;padding:14px 11px}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:84px}
+.navlink{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;color:#F6EBD9;font:600 16px 'Fredoka',sans-serif;text-decoration:none;white-space:nowrap}
+.navlink:hover,.navlink:focus-visible{background:#D9A62E;color:#2B170C}
+@media (max-width:520px){.navlink{padding:0 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -46,6 +51,15 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 </div>
 </sc-if>
 </div>
+
+<!-- TOP MENU -->
+<sc-if value="{{opened}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Jump to a section" style="position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; gap: 4px; background: #4A2C1A; border: 2px solid #2B170C; border-radius: 999px; padding: 5px; box-shadow: 4px 4px 0 #D9A62E; max-width: calc(100vw - 24px)">
+<a href="#peak" class="navlink">✨ Experiences</a>
+<a href="#gifts" class="navlink">🎁 Gifts</a>
+<a href="#wishes" class="navlink">💌 Wishes</a>
+</nav>
+</sc-if>
 
 <!-- HERO -->
 <section id="top" style="position: relative; min-height: 760px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 64px 24px; box-sizing: border-box; overflow: hidden; background: radial-gradient(circle at 50% 40%, #FFFFFF 0, #F6EBD9 60%)">
@@ -220,6 +234,11 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 </sc-for>
 </div>
 </sc-if>
+<div class="reveal" style="max-width: 860px; margin: 64px auto 0; padding: 0 32px; text-align: center">
+<p style="font-size: 22px; font-weight: 600; margin: 0 0 12px">These were definitely not all… but I had to pick 🥹</p>
+<p style="font-size: 19px; margin: 0 0 28px">2026 was full of beautiful moments: little wins, long talks, random laughs and quiet answered prayers that didn't make it onto a card. If you were part of any of them, thank you. You made this year what it was.</p>
+<a href="#gifts" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; border: 2px solid #4A2C1A; background: #D9A62E; color: #2B170C; font: 700 18px 'Fredoka', sans-serif; text-decoration: none; box-shadow: 4px 4px 0 #4A2C1A">Next on the menu: gifts 🎁</a>
+</div>
 </div>
 </section>
 
@@ -339,7 +358,11 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 </sc-if>
 </div>
 </div>
-<p style="margin: 48px 0 0; text-align: center; font-size: 20px; font-weight: 600">No gift? Your presence is the present… but the gift is also the gift 😏</p>
+<div style="margin: 56px auto 0; text-align: center; max-width: 760px">
+<p style="font-size: 22px; font-weight: 600; margin: 0 0 10px">Hope you found one or two things you like 🎁</p>
+<p style="font-size: 19px; margin: 0 0 28px">If you didn't… abeg scroll up again, slowly this time 😏 Or just send the cash. I promise not to judge.</p>
+<a href="#wishes" style="display: inline-flex; align-items: center; min-height: 54px; padding: 0 28px; border-radius: 999px; border: 2px solid #4A2C1A; background: #4A2C1A; color: #F6EBD9; font: 700 18px 'Fredoka', sans-serif; text-decoration: none; box-shadow: 4px 4px 0 #D9A62E">Last stop: your wishes 💌</a>
+</div>
 </div>
 </section>
 
@@ -348,13 +371,14 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 <div style="max-width: 1200px; margin: 0 auto">
 <div class="reveal" style="display: inline-block; background: #D9A62E; color: #2B170C; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 2px solid #4A2C1A; transform: rotate(-2deg)">The wall of love</div>
 <h2 class="reveal" style="font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 64px); margin: 20px 0 8px">Your wishes for me</h2>
-<p class="reveal" style="margin: 0 0 32px; font-size: 20px; max-width: 680px">Leave your name and a birthday wish. Got a favourite memory of me? Drop that too. Embarrassing stories strongly encouraged.</p>
+<p class="reveal" style="margin: 0 0 12px; font-size: 22px; font-weight: 600; max-width: 760px">Now finally, the section I look forward to the most 💛</p>
+<p class="reveal" style="margin: 0 0 32px; font-size: 20px; max-width: 760px">Please share your wishes, prayers, love, confessions, your favourite memory of me… anything. Embarrassing stories strongly encouraged. I'll read every single one.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: start">
 <div style="background: #F6EBD9; border: 3px solid #4A2C1A; border-radius: 26px; padding: 28px; box-shadow: 8px 8px 0 #4A2C1A; display: flex; flex-direction: column; gap: 16px">
 <div><label for="wname" style="display: block; font-weight: 700; margin: 0 0 6px">Your name</label>
 <input id="wname" value="{{wName}}" onChange="{{onName}}" maxLength="40" placeholder="So I know who to thank" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; min-height: 52px"></div>
-<div><label for="wish" style="display: block; font-weight: 700; margin: 0 0 6px">Your birthday wish</label>
-<textarea id="wish" value="{{draft}}" onChange="{{onType}}" maxLength="400" rows="3" placeholder="Write your wish here…" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; resize: vertical"></textarea></div>
+<div><label for="wish" style="display: block; font-weight: 700; margin: 0 0 6px">Your wish, prayer or love note</label>
+<textarea id="wish" value="{{draft}}" onChange="{{onType}}" maxLength="400" rows="3" placeholder="Wishes, prayers, love, confessions…" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; resize: vertical"></textarea></div>
 <div><label for="wmem" style="display: block; font-weight: 700; margin: 0 0 6px">Favourite memory of Ruth <span style="font-weight: 500; color: #7A4A2A">(optional)</span></label>
 <textarea id="wmem" value="{{wMem}}" onChange="{{onMem}}" maxLength="400" rows="3" placeholder="That time we…" style="border: 2px solid #4A2C1A; background: #F6EBD9; color: #4A2C1A; font: 500 18px 'Fredoka', sans-serif; border-radius: 18px; padding: 14px 18px; box-sizing: border-box; width: 100%; background: #FFFFFF; resize: vertical"></textarea></div>
 <sc-if value="{{wErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-weight: 600; color: #8A3B12">{{wErrMsg}}</div></sc-if>
@@ -611,7 +635,7 @@ class Component extends DCLogic {
       { cat: 'vibes', media: ["v_dreel", "v_dance1", "v_dance2", "v_dance3"], reel: true, joke: "If music play for this side, my leg go answer am. No permission needed.", title: 'I danced. A lot.', teaser: 'Honestly, I was almost always dancing.', note: 'I danced a lot this year. Like, a LOT. I was almost always dancing, and I laughed so much with my friends.' },
       { cat: 'vibes', media: ["v_creel", "p60", "p61", "v_spag", "v_frice", "v_noodles", "v_penne", "v_crice", "v_jollof"], reel: true, joke: "Chef Ruth in the building. Cooking show? Abeg wait, e dey come.", title: 'Little chef era', teaser: 'So many recipes, so much good food.', note: 'I ate SO much good food this year. I tried different recipes, explored my options and became a little chef of my own making.' },
       { cat: 'vibes', media: ["v_r_gym", "p63", "p73", "v_gym", "p58", "v_g1", "v_g2", "v_g3", "v_g4", "v_g5"], reel: true, joke: "I went to gym small and now I’m calling myself fitfam. Abs loading… very slowly.", title: 'Gym, with my friends', teaser: 'Finally started the gym with my friends.', note: 'I’ve always wanted to go to the gym, and this year I finally started, with my friends. It was so exciting.' },
-      { cat: 'vibes', media: ["v_r_match", "v_match1", "v_match2"], reel: true, joke: "We won! Other branches fit come learn from us. No vex o.", title: 'CCI match: we WON', teaser: 'My branch took it, and I was there.', note: 'I went to watch the CCI football match, and my branch of CCI won. Being there physically was so exhilarating.' }
+      { cat: 'people', media: ["v_r_match", "v_match1", "v_match2"], reel: true, joke: "Dami, you be my plus-one for everything now. No escape o.", title: 'I met Dami', teaser: 'Church buddy, match buddy, market buddy, growth buddy.', note: 'We had so much fun this year. We attended church together, watched football matches (and screamed like we were the ones playing), went to the market together, and we both grew so much as people. Some friendships just make you better, and this is one of them.' }
     ];
   }
   renderVals() {
