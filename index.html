@@ -50,7 +50,7 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 <img src="media/df9e3b3a343866af8a65ee800aa00fb3.jpg" alt="Caricature of Ruth peering over her glasses, next to a chicken giving you the side-eye" style="flex: none; width: 128px; height: 170px; object-fit: cover; object-position: 60% 30%; border: 3px solid #4A2C1A; border-radius: 16px; transform: rotate(-4deg); box-shadow: 5px 5px 0 #D9A62E">
 <div style="display: flex; flex-direction: column; gap: 8px">
 <p style="margin: 0; font-size: 18px"><strong>Oh, and meet my chicken.</strong> He’s watching you. Every right answer, he nods. Every wrong one, he takes notes. Personally.</p>
-<p style="margin: 0; font-size: 16px; color: #7A4A2A">Your score goes on the board for everyone to see. No pressure.</p>
+<p style="margin: 0; font-size: 16px; color: #7A4A2A">Your first score goes on the board for everyone to see. No do-overs. No pressure.</p>
 </div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -76,7 +76,7 @@ a{color:#4A2C1A}a:hover{color:#2B170C}
 <sc-if value="{{boardEmpty}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; padding: 22px 12px; text-align: center; border: 2px dashed #C9B497; border-radius: 16px; font-weight: 600; color: #7A5A43">Nobody on the board yet. Be the first legend (or the first foe).</p>
 </sc-if>
-<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<ol style="list-style: none; margin: 0; padding: 0 4px 0 0; display: flex; flex-direction: column; gap: 8px; max-height: 430px; overflow-y: auto">
 <sc-for list="{{board}}" as="r" hint-placeholder-count="0">
 <li style="display: flex; align-items: center; gap: 10px; background: #FFFFFF; border: 2px solid #4A2C1A; border-radius: 14px; padding: 8px 12px">
 <span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: {{r.medal}}; color: {{r.medalFg}}; border: 2px solid #4A2C1A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px">{{r.rank}}</span>
@@ -399,7 +399,7 @@ class Component extends DCLogic {
     return this.pickOne(['The chicken is deeply disappointed in you. Try again, or walk in anyway and live with the shame.', 'Wow. Ruth will be hearing about this. Redo the quiz, or walk in anyway with your head down.']);
   }
   fresh() {
-    return { screen: 'question', nameErr: false, ticket: false, i: 0, score: 0, streak: 0, picked: null, fb: null, endNote: '', orders: this.questions().map((q) => this.shuffled(q.options.length)) };
+    return { screen: 'question', retake: false, nameErr: false, ticket: false, i: 0, score: 0, streak: 0, picked: null, fb: null, endNote: '', orders: this.questions().map((q) => this.shuffled(q.options.length)) };
   }
   renderVals() {
     const qs = this.questions();
@@ -409,8 +409,11 @@ class Component extends DCLogic {
     const qi = Math.min(s.i, n - 1);
     const cur = qs[qi];
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
-    const sorted = (s.board || []).slice().sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
-    const myRank = Math.max(0, sorted.findIndex((r) => r.ts === s.myTs));
+    const nameKey = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const firstTry = {};
+    (s.board || []).slice().sort((a, b) => (a.ts || 0) - (b.ts || 0)).forEach((r) => { const k = nameKey(r.name); if (k && !firstTry[k]) firstTry[k] = r; });
+    const sorted = Object.keys(firstTry).map((k) => firstTry[k]).sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
+    const myRank = Math.max(0, sorted.findIndex((r) => nameKey(r.name) === nameKey(s.name)));
     const answered = s.picked !== null && s.picked !== undefined;
     const order = s.orders ? s.orders[qi] : cur.options.map((_, k) => k);
     const fb = s.fb || { right: false, msg: '' };
@@ -460,11 +463,13 @@ class Component extends DCLogic {
         const nxt = this.state.i + 1;
         if (nxt >= n) {
           const ts = Date.now();
-          const board = this.state.board.concat([{ name: this.state.name.trim().slice(0, 24), score: this.state.score, ts: ts }]);
+          const nk = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          const already = this.state.board.some((r) => nk(r.name) === nk(this.state.name));
+          const board = already ? this.state.board : this.state.board.concat([{ name: this.state.name.trim().slice(0, 24), score: this.state.score, ts: ts }]);
           try { window.localStorage.setItem('ruthQuizBoard', JSON.stringify(board.slice(-200))); } catch (e) {}
-          window.Shared.insert('leaderboard', { name: this.state.name.trim().slice(0, 24), score: this.state.score });
+          if (!already) window.Shared.insert('leaderboard', { name: this.state.name.trim().slice(0, 24), score: this.state.score });
           this.sfx(this.state.score >= pass ? 'fanfare' : 'cluck');
-          this.setState({ screen: 'done', picked: null, fb: null, board: board, myTs: ts, endNote: this.resultNote(this.state.score, n, pass) });
+          this.setState({ screen: 'done', picked: null, fb: null, board: board, myTs: ts, retake: already, endNote: this.resultNote(this.state.score, n, pass) });
         }
         else this.setState({ i: nxt, picked: null, fb: null });
       },
@@ -481,9 +486,9 @@ class Component extends DCLogic {
       onName: (e) => { this._wantMusic = true; this.startMusic(); this.setState({ name: e.target.value, nameErr: false }); },
       cardMax: s.screen === 'intro' ? '1040px' : '760px',
       boardEmpty: sorted.length === 0,
-      board: sorted.slice(0, 8).map((r, k) => ({ rank: k + 1, name: r.name, score: r.score + '/' + n, verdict: this.verdict(r.score, n),
+      board: sorted.slice(0, 300).map((r, k) => ({ rank: k + 1, name: r.name, score: r.score + '/' + n, verdict: this.verdict(r.score, n),
         medal: ['#D9A62E', '#EADBC2', '#C98B5A'][k] || '#FFFFFF', medalFg: '#2B170C' })),
-      rankLabel: 'You’re #' + (myRank + 1) + ' of ' + sorted.length + ' on the board · ' + this.verdict(s.score, n),
+      rankLabel: s.retake ? 'Retake noted 😌 But the board keeps your first score: you’re #' + (myRank + 1) + ' of ' + sorted.length + '.' : 'You’re #' + (myRank + 1) + ' of ' + sorted.length + ' on the board · ' + this.verdict(s.score, n),
       restart: () => this.setState(this.fresh())
     };
   }
